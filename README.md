@@ -1,7 +1,40 @@
-# Decky OptiScaler
+# Decky OptiScaler 简体中文版
 
-[![Build](https://github.com/Dragonk/decky-optiscaler/actions/workflows/build.yml/badge.svg)](https://github.com/Dragonk/decky-optiscaler/actions/workflows/build.yml)
-[![Latest release](https://img.shields.io/github/v/release/Dragonk/decky-optiscaler)](https://github.com/Dragonk/decky-optiscaler/releases/latest)
+[![Build](https://github.com/flyhunterl/decky-optiscaler-zh/actions/workflows/build.yml/badge.svg)](https://github.com/flyhunterl/decky-optiscaler-zh/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/flyhunterl/decky-optiscaler-zh)](https://github.com/flyhunterl/decky-optiscaler-zh/releases/latest)
+
+
+## 关于本汉化版
+
+本项目是 [Dragonk/decky-optiscaler](https://github.com/Dragonk/decky-optiscaler) 的**简体中文汉化版本**，原插件由 [danielcamilo1/decky-optiscaler](https://github.com/danielcamilo1/decky-optiscaler) 开发。本仓库由 [flyhunterl](https://github.com/flyhunterl) 维护中文界面，原项目与 OptiScaler 的功能及版权归各自作者所有。
+
+汉化以 UI 展示层为范围，默认显示简体中文，覆盖按钮、标题、标签页、安装清单、提示、对话框及设置说明。缺少译文时自动回退英文。OptiScaler 后端名称（XeSS、FSR、DLSS、DLSSG、XeFG、OptiFG）、INI 键值、文件名和启动命令保持原样。
+
+高级设置中由 `src/config/generatedSchema.ts` 自动生成的选项标签及说明、在线 wiki 正文和游戏日志暂保留原文。
+
+## 下载与安装汉化版
+
+1. 前往本仓库的 [Releases](https://github.com/flyhunterl/decky-optiscaler-zh/releases/latest)，下载 **`Decky OptiScaler zh.zip`**。GitHub 自动生成的 `Source code` 压缩包是源码，不是可安装插件。
+2. 在 Decky Loader 设置中开启开发者模式，使用 **Install Plugin from URL** 并填入该 ZIP 资源的下载链接；也可解压到 `~/homebrew/plugins/`，然后重启 Decky Loader。
+3. 打开插件即可使用简体中文界面。插件内部名称仍为 **Decky OptiScaler**。
+
+汉化问题请提交到 [本仓库 Issues](https://github.com/flyhunterl/decky-optiscaler-zh/issues)。原项目的使用说明、功能介绍与致谢保留在下方。
+
+## 汉化维护与验证
+
+```sh
+pnpm install
+pnpm build
+pnpm test
+pnpm exec tsc --noEmit
+node scripts/check-i18n.mjs
+```
+
+翻译集中在 `src/i18n/zh.ts`；源码使用英文原文作为 key，通过 `t()` 在显示时查找译文。合并上游更新后，检查新增 UI 文案和占位符；不要翻译后端标识符或修改自动生成配置。每修改一个文件，执行构建和测试，通过后继续。
+
+## 上游项目说明（英文）
+
+以下说明沿用上游文档；其中的功能开发、原作者支持链接与 AI 使用声明均属于上游项目。
 
 A [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader) plugin that installs and
 configures [OptiScaler](https://github.com/optiscaler/OptiScaler) per game from Game Mode
@@ -17,7 +50,7 @@ installing works offline and every game gets the same build.
 > **Unofficial.** I am an independent developer with no connection to the OptiScaler project.
 > This plugin is not made, endorsed or supported by them — it bundles their release and drives
 > it from the Steam Deck UI. Please report problems with the plugin
-> [here](https://github.com/Dragonk/decky-optiscaler/issues), not to the OptiScaler
+> [here](https://github.com/flyhunterl/decky-optiscaler-zh/issues), not to the OptiScaler
 > maintainers.
 
 ## What it does
@@ -105,8 +138,8 @@ FSR version it ended up with — above the controls that change them.
 
 ## Installing
 
-Grab `Decky-OptiScaler-v*.zip` from the
-[latest release](https://github.com/danielcamilo1/decky-optiscaler/releases/latest), then either:
+Grab `Decky OptiScaler zh.zip` from the
+[latest release of this Chinese fork](https://github.com/flyhunterl/decky-optiscaler-zh/releases/latest), then either:
 
 - In Game Mode, open Decky's settings, turn on **Developer mode**, and use
   **Install Plugin from URL** with the zip's download link; or
@@ -212,3 +245,10 @@ drive their work.
 ## AI disclosure
 
 This plugin was built with heavy use of AI: Claude Opus 5 was the model mainly used for its development. Every design decision, review and manual testing runs were mine, and everything here has been run on an Xbox Ally X running Bazzite.
+
+
+## 赞赏汉化维护
+
+如果这个汉化版本对你有帮助，欢迎自愿赞赏，支持后续汉化与维护。感谢支持！
+
+<img src="assets/appreciation-code.png" alt="flynn 的赞赏码" width="320" />

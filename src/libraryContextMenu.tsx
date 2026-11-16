@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 /**
  * Adds an "OptiScaler Settings" entry to the context menu Steam shows for a
  * game — the same menu SteamGridDB puts "Change Artwork..." in.
@@ -29,7 +30,7 @@ import {
 import type { Patch } from "@decky/ui";
 import { openManager } from "./navigation";
 
-const MENU_LABEL = "OptiScaler Settings";
+const MENU_LABEL = t("OptiScaler Settings");
 /** Marks our injected node so repeated renders do not stack duplicates. */
 const MARKER = "decky-optiscaler-menu-item";
 const LOG = "[decky-optiscaler]";

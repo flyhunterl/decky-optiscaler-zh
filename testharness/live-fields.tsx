@@ -13,6 +13,10 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { act } from "react";
+import { setLang } from "../src/i18n";
+
+// Keep the existing English selectors independent of the product default locale.
+setLang("en");
 import { fixtures } from "@decky/api";
 import { GENERATED_OPTIONS } from "../src/config/generatedSchema";
 import { QuickPanel } from "../src/components/QuickPanel";

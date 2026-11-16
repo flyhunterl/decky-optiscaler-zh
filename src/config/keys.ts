@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 /** Virtual-key code names, for the shortcuts OptiScaler listens to. */
 export const VK_NAMES: Record<number, string> = {
   0x08: "Backspace", 0x09: "Tab", 0x0d: "Enter", 0x13: "Pause",
@@ -11,13 +12,13 @@ export const VK_NAMES: Record<number, string> = {
 };
 
 export function keyName(value: string | number | undefined): string {
-  if (value === undefined || value === null || value === "") return "unset";
+  if (value === undefined || value === null || value === "") return t("unset");
   const text = String(value).trim().toLowerCase();
-  if (text === "auto") return "default";
+  if (text === "auto") return t("default");
   const code = text.startsWith("0x") ? Number.parseInt(text, 16) : Number.parseInt(text, 10);
   if (!Number.isFinite(code)) return String(value);
-  if (code < 0) return "disabled";
+  if (code < 0) return t("disabled");
   if (VK_NAMES[code]) return VK_NAMES[code];
   if (code >= 0x30 && code <= 0x5a) return String.fromCharCode(code);
-  return `key 0x${code.toString(16)}`;
+  return t("key 0x{code}", { code: code.toString(16) });
 }

@@ -5,6 +5,7 @@ import { countOverrides, optionId } from "../config/values";
 import type { ConfigValues, OptionMeta } from "../types";
 import { Notice } from "./Common";
 import { OptionControl } from "./OptionControl";
+import { t } from "../i18n";
 
 interface Props {
   tabId: string;
@@ -35,12 +36,12 @@ export function ConfigTab({
     <>
       {blurb ? (
         <PanelSectionRow>
-          <Notice tone="info">{blurb}</Notice>
+          <Notice tone="info">{t(blurb)}</Notice>
         </PanelSectionRow>
       ) : null}
 
       {featured.length > 0 ? (
-        <PanelSection title="Main Settings">
+        <PanelSection title={t("Main Settings")}>
           {featured.map((option) => (
             <PanelSectionRow key={optionId(option)}>
               <OptionControl
@@ -94,15 +95,13 @@ function CollapsibleSection({
   if (options.length === 0) return null;
 
   const overrides = countOverrides(values, all);
-  const summary = `${options.length} option${options.length === 1 ? "" : "s"}${
-    overrides > 0 ? ` · ${overrides} changed` : ""
-  }`;
+  const summary = t("{count} options{changed}", { count: options.length, changed: overrides > 0 ? t(" · {count} changed", { count: overrides }) : "" });
 
   return (
-    <PanelSection title={sectionTitle(section)}>
+    <PanelSection title={t(sectionTitle(section))}>
       <PanelSectionRow>
         <ButtonItem layout="below" onClick={() => setOpen((value) => !value)}>
-          {open ? `Hide ${summary}` : `Show ${summary}`}
+          {open ? t("Hide {summary}", { summary }) : t("Show {summary}", { summary })}
         </ButtonItem>
       </PanelSectionRow>
       {open ? (
@@ -124,7 +123,7 @@ function CollapsibleSection({
                 disabled={disabled}
                 onClick={() => onResetSection(section)}
               >
-                Reset this section to auto
+                {t("Reset this section to auto")}
               </ButtonItem>
             </PanelSectionRow>
           ) : null}

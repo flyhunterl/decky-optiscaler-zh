@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getFsr4Info, restoreFsr4Build, importFsr4Files, verifyInstall } from "../api";
 import type { Fsr4Build, Fsr4Source, GpuInfo, VerifyResult } from "../types";
 import { KeyValue, Mono, Notice, Pill } from "./Common";
+import { t } from "../i18n";
 
 interface Props {
   targetDir: string;
@@ -38,7 +39,7 @@ export function Fsr4Panel({ targetDir, sources, gpu, onChanged }: Props) {
       setReport(await verifyInstall(targetDir));
       setBuild((await getFsr4Info(targetDir)).status.build ?? null);
     } catch (exc) {
-      toaster.toast({ title: "Verification failed", body: String(exc) });
+      toaster.toast({ title: t("Verification failed"), body: String(exc) });
     }
   }, [targetDir]);
 
@@ -50,55 +51,54 @@ export function Fsr4Panel({ targetDir, sources, gpu, onChanged }: Props) {
   const problems = report?.problems ?? [];
 
   return (
-    <PanelSection title="Installed Files & FSR 4">
+    <PanelSection title={t("Installed Files & FSR 4")}>
       <PanelSectionRow>
         <div style={{ padding: "2px 0" }}>
           <div style={{ marginBottom: "6px" }}>
             {report?.complete ? (
-              <Pill color="#2f6b3f">all files installed</Pill>
+              <Pill color="#2f6b3f">{t("all files installed")}</Pill>
             ) : report ? (
-              <Pill color="#8a5a2b">{problems.length} problem(s)</Pill>
+              <Pill color="#8a5a2b">{problems.length} {t("problem(s)")}</Pill>
             ) : (
-              <Pill>checking…</Pill>
+              <Pill>{t("checking…")}</Pill>
             )}
             {gpu?.generation ? <Pill>{gpu.generation}</Pill> : null}
           </div>
-          <KeyValue label="Upscaler build" value={build?.label ?? "Unknown"} />
+          <KeyValue label={t("Upscaler build")} value={t(build?.label ?? "Unknown")} />
           <KeyValue
             label={<Mono>amd_fidelityfx_upscaler_dx12.dll</Mono>}
             value={
-              ffx?.present ? `v${ffx.version ?? "?"}` : "missing"
+              ffx?.present ? `v${ffx.version ?? "?"}` : t("missing")
             }
           />
           <KeyValue
-            label="FSR 4 available from it"
-            value={ffx?.fsr4_capable ? "yes" : "no"}
+            label={t("FSR 4 available from it")}
+            value={ffx?.fsr4_capable ? t("yes") : t("no")}
           />
         </div>
       </PanelSectionRow>
 
       {ffx?.fsr4_capable ? (
         <PanelSectionRow>
-          <Notice tone="success" title="FSR 4 is present">
-            On Steam Deck, select <b>FSR 4.1.1b — Steam Deck</b> in Basic settings.
-            This installs the community RDNA2 fix and enables INT8 upscaling.
+          <Notice tone="success" title={t("FSR 4 is present")}>
+            {t("On Steam Deck, select")} <b>FSR 4 Lite — Steam Deck</b> {t("in Basic settings. This enables the bundled INT8 Lite model.")}
           </Notice>
         </PanelSectionRow>
       ) : null}
 
       {problems.length > 0 ? (
         <PanelSectionRow>
-          <Notice tone="warn" title="Some files did not install cleanly">
-            {problems.join(", ")}. For a changed FSR 4 build, enable it again in Basic settings or restore the bundled upscaler. Reinstall to repair other files.
+          <Notice tone="warn" title={t("Some files did not install cleanly")}>
+            {problems.join(", ")}{t(". For a changed FSR 4 build, enable it again in Basic settings or restore the bundled upscaler. Reinstall to repair other files.")}
           </Notice>
         </PanelSectionRow>
       ) : null}
 
       {gpu?.fsr4 ? (
         <PanelSectionRow>
-          <Notice tone={gpu.fsr4 === "unsupported" ? "warn" : "info"} title="This device">
+          <Notice tone={gpu.fsr4 === "unsupported" ? "warn" : "info"} title={t("This device")}>
             {gpu.name ? `${gpu.name}. ` : ""}
-            {GPU_NOTE[gpu.fsr4] ?? GPU_NOTE.unknown}
+            {t(GPU_NOTE[gpu.fsr4] ?? GPU_NOTE.unknown)}
           </Notice>
         </PanelSectionRow>
       ) : null}
@@ -106,7 +106,7 @@ export function Fsr4Panel({ targetDir, sources, gpu, onChanged }: Props) {
       {build?.known && build.id !== "bundled" ? (
         <PanelSectionRow>
           <ButtonItem layout="below" disabled={Boolean(busy)}
-            description="Close the game first. Keeps your upscaler and frame generation settings."
+            description={t("Close the game first. Keeps your upscaler and frame generation settings.")}
             onClick={async () => {
               setBusy(true);
               try {
@@ -115,26 +115,24 @@ export function Fsr4Panel({ targetDir, sources, gpu, onChanged }: Props) {
                 await onChanged();
                 await verify();
               } catch (error) {
-                toaster.toast({ title: "Could not restore bundled upscaler", body: String(error) });
+                toaster.toast({ title: t("Could not restore bundled upscaler"), body: String(error) });
               } finally { setBusy(false); }
             }}>
-            Restore bundled upscaler
+            {t("Restore bundled upscaler")}
           </ButtonItem>
         </PanelSectionRow>
       ) : null}
       <PanelSectionRow>
         <ButtonItem layout="below" disabled={busy} onClick={() => void verify()}>
-          Re-check installed files
+          {t("Re-check installed files")}
         </ButtonItem>
       </PanelSectionRow>
 
       {sources.length > 0 ? (
         <>
           <PanelSectionRow>
-            <Notice tone="info" title="Optional: driver FSR 4">
-              OptiScaler can also take FSR 4 from AMD's <Mono>amdxcffx64.dll</Mono> instead of
-              the bundled SDK. Only needed if you want a specific driver build — found these
-              on this device:
+            <Notice tone="info" title={t("Optional: driver FSR 4")}>
+              {t("OptiScaler can also take FSR 4 from AMD's")} <Mono>amdxcffx64.dll</Mono> {t("instead of the bundled SDK. Only needed if you want a specific driver build — found these on this device:")}
             </Notice>
           </PanelSectionRow>
           {sources.map((source) => (
@@ -148,11 +146,11 @@ export function Fsr4Panel({ targetDir, sources, gpu, onChanged }: Props) {
                   try {
                     const result = await importFsr4Files(targetDir, source.path);
                     if (result.ok) {
-                      toaster.toast({ title: "Copied into game folder", body: source.files.join(", ") });
+                      toaster.toast({ title: t("Copied into game folder"), body: source.files.join(", ") });
                       await onChanged();
                       await verify();
                     } else {
-                      toaster.toast({ title: "Copy failed", body: String(result.error) });
+                      toaster.toast({ title: t("Copy failed"), body: String(result.error) });
                     }
                   } finally {
                     setBusy(false);

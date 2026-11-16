@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { DialogButton, Focusable } from "@decky/ui";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -80,7 +81,7 @@ export function TabStrip({
             key={tab.id}
             {...marker(markerName, tab.id, selected)}
             onClick={() => onChange(tab.id)}
-            onOKActionDescription={`Show ${tab.title}`}
+            onOKActionDescription={t("Show {title}", { title: t(tab.title) })}
             {...focusHandlers(
               () => setFocus(tab.id),
               () => setFocus((current) => (current === tab.id ? null : current))
@@ -112,7 +113,7 @@ export function TabStrip({
               textOverflow: "ellipsis",
             }}
           >
-            {tab.title}
+            {t(tab.title)}
             {tab.badge != null ? (
               <span style={{ opacity: 0.7, marginLeft: "4px" }}>{tab.badge}</span>
             ) : null}

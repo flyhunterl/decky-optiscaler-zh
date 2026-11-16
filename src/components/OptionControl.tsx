@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { DropdownItem, SliderField, TextField, ToggleField } from "@decky/ui";
 import { useEffect, useState } from "react";
 import type { ConfigValues, OptionMeta } from "../types";
@@ -28,7 +29,7 @@ function describe(option: OptionMeta, values: ConfigValues) {
   const parts: string[] = [];
   if (option.description) parts.push(option.description);
   if (raw.toLowerCase() === AUTO) {
-    parts.push(`Auto — OptiScaler uses ${option.default}.`);
+    parts.push(t("Auto — OptiScaler uses {value}.", { value: option.default }));
   }
   return parts.join(" ");
 }
@@ -73,7 +74,7 @@ export function OptionControl({ option, values, onChange, disabled }: Props) {
           data: choice,
           label:
             choice === AUTO
-              ? `Auto (${labelFor(option, option.default)})`
+              ? t("Auto ({value})", { value: labelFor(option, option.default) })
               : labelFor(option, choice),
         }))}
         selectedOption={selected}
