@@ -4,6 +4,8 @@
 [![Latest release](https://img.shields.io/github/v/release/flyhunterl/decky-optiscaler-zh)](https://github.com/flyhunterl/decky-optiscaler-zh/releases/latest)
 
 
+**我的 Steam Deck 插件库：[sd.llingfei.com](https://sd.llingfei.com/)**
+
 ## 关于本汉化版
 
 本项目是 [Dragonk/decky-optiscaler](https://github.com/Dragonk/decky-optiscaler) 的**简体中文汉化版本**，原插件由 [danielcamilo1/decky-optiscaler](https://github.com/danielcamilo1/decky-optiscaler) 开发。本仓库由 [flyhunterl](https://github.com/flyhunterl) 维护中文界面，原项目与 OptiScaler 的功能及版权归各自作者所有。
