@@ -1,10 +1,10 @@
-import { t } from "../i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readConfig, setFsr4Build, writeConfig } from "../api";
 import { AUTO } from "../config/values";
 import { optionsInSection } from "../config/tabs";
 import { forgetWrites, overlayWrites, rememberWrites } from "../config/writeRecord";
 import type { ConfigValues, LiveApplyResult, OptionChange, OptionMeta } from "../types";
+import { t } from "../i18n";
 
 const FLUSH_DELAY_MS = 400;
 
@@ -125,7 +125,9 @@ export function useConfig(targetDir: string | null, enabled: boolean, reloadKey?
         // saying why has to come after it.
         await load();
         setError(
-          t("OptiScaler would not accept {settings}", { settings: rejected.map((change) => `${change.key}=${change.value}`).join(", ") })
+          t("OptiScaler would not accept {0}", [rejected
+                      .map((change) => `${change.key}=${change.value}`)
+                      .join(", ")])
         );
       }
     } catch (exc) {

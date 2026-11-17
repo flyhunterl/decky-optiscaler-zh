@@ -13,6 +13,7 @@ import logging
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -2282,6 +2283,12 @@ def check_asi_state_layout():
          "the mutex the 20261113 nightly pairs the captured-hudless table with"),
         ("ankerl::unordered_dense::set<unsigned int> rrHandles;",
          "the ray-reconstruction handle set the enum's run mirrors"),
+        ("int _dlssgDetectedCount = 0;",
+         "the DLSSG count that now expires instead of sticking"),
+        ("std::chrono::steady_clock::time_point _dlssgDetectedTime {};",
+         "the timestamp that expires it"),
+        ("PresentRateMeter gameFrameRate { 500.0 };",
+         "the output-present cadence meter the 20261116 nightly adds"),
     ):
         check(f"State still declares {why}", text in state_h, text)
 
@@ -2300,12 +2307,14 @@ def check_asi_state_layout():
          "the value that confirms the table"),
         ("offsetof(state_new_backend, xessDebugFrames) == 76",
          "where the debug defaults sit past the ray-reconstruction set"),
-        ("offsetof(state_tail, ffxFGVersionNames) == 416", "where the FFX FG list sits"),
-        ("offsetof(state_tail, ffxUpscalerVersionsDx12Names) == 320",
+        ("offsetof(state_tail, ffxFGVersionNames) == 624", "where the FFX FG list sits"),
+        ("offsetof(state_tail, ffxUpscalerVersionsDx12Names) == 528",
          "where the Dx12 FSR version list sits"),
-        ("offsetof(state_tail, ffxUpscalerVersionsVkNames) == 368",
+        ("offsetof(state_tail, ffxUpscalerVersionsVkNames) == 576",
          "where the Vulkan FSR version list sits"),
-        ("offsetof(state_tail, lastFGFrameTime) == 672", "where the frame intervals sit"),
+        ("offsetof(state_tail, lastFGFrameTime) == 880", "where the frame intervals sit"),
+        ("sizeof(present_rate_meter_raw) == 200",
+         "the width of the output-resent cadence meter the 20261116 nightly adds"),
         ("sizeof(msvc_deque_raw) == 80", "the width of the deques the tail steps over"),
         ("sizeof(hudless_entry) == 24", "the stride the table's elements are checked at"),
     ) :
@@ -3301,6 +3310,79 @@ def check_option_validation():
         check(f"every key the {name} preset writes is accepted", not bad, bad)
 
 
+def check_ui_language():
+    """The UI follows the language the Steam client runs in, and every
+    frontend string is either translated into Polish or deliberately left
+    as the English source."""
+    print("\nUI language")
+    from optiscaler import steam as steam_mod
+
+    home = Path(tempfile.mkdtemp())
+    real = home / ".local/share/Steam"
+    (real / "steamapps").mkdir(parents=True)
+    (home / ".steam").mkdir()
+    (home / ".steam/steam").symlink_to(real, target_is_directory=True)
+    registry = ('"registry"\n{\n\t"HKCU"\n\t{\n\t\t"Software"\n\t\t{\n'
+                '\t\t\t"Valve"\n\t\t\t{\n\t\t\t\t"Steam"\n\t\t\t\t{\n'
+                '\t\t\t\t\t"language"  "%s"\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n')
+    (real / "registry.vdf").write_text(registry % "polish", encoding="utf-8")
+    check("registry.vdf tells the UI the Steam client is Polish",
+          steam_mod.steam_language(home) == "polish")
+    (real / "registry.vdf").write_text(registry % "english", encoding="utf-8")
+    check("and english stays english",
+          steam_mod.steam_language(home) == "english")
+    (real / "registry.vdf").write_text('"registry"\n{\n}\n', encoding="utf-8")
+    localconfig = real / "userdata/7/config/localconfig.vdf"
+    localconfig.parent.mkdir(parents=True)
+    localconfig.write_text(
+        '"UserLocalConfigStore"\n{\n\t"software"\n\t{\n\t\t"valve"\n\t\t{\n'
+        '\t\t\t"steam"\n\t\t\t{\n\t\t\t\t"language"  "polish"\n\t\t\t}\n\t\t}\n\t}\n}\n',
+        encoding="utf-8")
+    check("without a machine language the newest account speaks instead",
+          steam_mod.steam_language(home) == "polish")
+    bare = Path(tempfile.mkdtemp())
+    (bare / ".local/share/Steam/steamapps").mkdir(parents=True)
+    check("and a Steam that never chose is english",
+          steam_mod.steam_language(bare) == "english")
+    # The Steam node is not under HKCU in every client version; the walk
+    # has to find the language wherever Valve nested it.
+    bare_steam = bare / ".local/share/Steam"
+    (bare_steam / "registry.vdf").write_text(
+        chr(10).join([
+            chr(34) + "registry" + chr(34),
+            "{",
+            "  " + chr(34) + "HKLM" + chr(34),
+            "  {",
+            "    " + chr(34) + "Software" + chr(34),
+            "    {",
+            "      " + chr(34) + "Valve" + chr(34),
+            "      {",
+            "        " + chr(34) + "Steam" + chr(34),
+            "        {",
+            "          " + chr(34) + "language" + chr(34) + "  " + chr(34) + "polish" + chr(34),
+            "        }",
+            "      }",
+            "    }",
+            "  }",
+            "}",
+            "",
+        ]),
+        encoding="utf-8")
+    check("and a Steam node outside HKCU still names its language",
+          steam_mod.steam_language(bare) == "polish")
+
+    # The Chinese fork has its own dictionary and supports both placeholder APIs.
+    # The AST checker covers Chinese keys, placeholders and protected logic values.
+    result = subprocess.run(
+        ["node", str(ROOT / "scripts/check-i18n.mjs")],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    check("Chinese UI keys, placeholders and logic boundaries are valid",
+          result.returncode == 0, (result.stdout + result.stderr)[-2000:] if result.returncode else "")
+    ui_entry = (ROOT / "src/index.tsx").read_text(encoding="utf-8")
+    check("the localization fork keeps Chinese as its startup language",
+          'setLang("zh")' in ui_entry)
+
 def main():
     logging.basicConfig(level=logging.ERROR)
     asyncio.run(run())
@@ -3333,6 +3415,7 @@ def main():
     check_compat_list_shapes()
     check_option_validation()
     check_library_labels()
+    check_ui_language()
     print(f"\n{len(PASSED)} passed, {len(FAILED)} failed")
     if FAILED:
         for name in FAILED:

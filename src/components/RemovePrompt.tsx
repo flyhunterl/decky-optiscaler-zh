@@ -3,7 +3,7 @@ import { useState } from "react";
 import { launchChoices, resolveChoice } from "../launchOptions";
 import type { LaunchAction, LaunchState } from "../launchOptions";
 import { Mono, Notice } from "./Common";
-import { t } from "../i18n";
+import { lang, plural, t } from "../i18n";
 
 /**
  * The question removing OptiScaler has always had and never asked.
@@ -57,19 +57,28 @@ export function RemovePrompt({
     >
       <div style={{ fontSize: "14px", lineHeight: 1.5 }}>
         {backedUp > 0
-          ? t("The {count} files it set aside in {game} are put back, and its settings are removed.", { count: backedUp, game: gameName })
-          : t("Its files and settings are removed from {game}'s folder.", { game: gameName })}
+          ? t("The {0} {1} it set aside in {2} are put back, and its settings are removed.", [
+              backedUp,
+              lang() === "zh" ? "个文件" : lang() === "pl"
+                ? plural(backedUp, "plik, który odłożył", "pliki, które odłożył", "plików, które odłożył")
+                : backedUp === 1
+                  ? "file"
+                  : "files",
+              gameName,
+            ])
+          : t("Its files and settings are removed from {0}'s folder.", [gameName])}
         {filename ? (
           <>
             {" "}
-            <Mono>{filename}</Mono> {t("goes with them.")}
+            <Mono>{filename}</Mono>{t(" goes with them.")}
           </>
         ) : null}
       </div>
 
       {asked && remembered ? (
         <Notice tone="info" title={t("Steam launch options")}>
-          {chosen?.label}{t(". This is the answer you asked to be remembered — change it under Settings on the main page.")}
+          {chosen?.label}{t(". This is the answer you asked to be remembered — change it under ")}
+          {t("Settings on the main page.")}
         </Notice>
       ) : null}
 

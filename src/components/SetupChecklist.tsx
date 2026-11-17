@@ -47,7 +47,7 @@ import type {
 } from "../types";
 import { Mono, Notice, Pill } from "./Common";
 import { RemovePrompt } from "./RemovePrompt";
-import { t } from "../i18n";
+import { lang, plural, t } from "../i18n";
 
 /**
  * Setting a game up, as a checklist rather than a page of panels.
@@ -145,7 +145,9 @@ function liveReason(live: LiveStatus | null) {
   if (live.loaded_by_optiscaler === false) {
     return t("OptiScaler did not load the in-game plugin.");
   }
-  return t("OptiScaler loaded the in-game plugin, but it could not attach{detail}", { detail: live.error ? `: ${live.error}` : "." });
+  return t("OptiScaler loaded the in-game plugin, but it could not attach{0}", [
+      live.error ? `: ${live.error}` : "."
+    ]);
 }
 
 /**
@@ -174,16 +176,19 @@ function WikiTrouble({
     return (
       <Notice tone="warn" title={t("No wiki entry matched this game")}>
         {t("OptiScaler still works with most DLSS, FSR 2+ and XeSS games. Set it up by hand —")}
-        <Mono>dxgi.dll</Mono> {t("is the usual choice — or find this game in the wiki list yourself.")}
+        <Mono>dxgi.dll</Mono>{t(" is the usual choice — or find this game in the wiki list")}
+        {t(" yourself.")}
       </Notice>
     );
   }
   return (
     <>
       <Notice tone="error" title={t("The compatibility list could not be downloaded")}>
-        {t("This is not the same as your game being missing from it — nothing could be checked at all.")} {recommendation?.list_meta?.error ? <Mono>{recommendation.list_meta.error}</Mono>
+        {t("This is not the same as your game being missing from it — nothing could be checked at")}
+        {t(" all.")} {recommendation?.list_meta?.error ? <Mono>{recommendation.list_meta.error}</Mono>
           : t("The wiki could not be reached.")}{" "}
-        {t("Check the Deck's network connection, then try again. Setting the game up by hand works either way.")}
+        {t("Check the Deck's network connection, then try again. Setting the game up by hand works")}{t(" ")}
+        {t("either way.")}
       </Notice>
       <Focusable style={{ display: "flex", marginTop: "6px" }}>
         <DialogButton
@@ -204,7 +209,7 @@ function settingsSummary(plan: AutoPlan) {
   const pairs = plan.settings.map((item) => `${item.key}=${item.value}`);
   const fg =
     plan.framegen && plan.framegen.input !== "nofg"
-      ? t("frame generation through {input} → {output}", { input: plan.framegen.input_label, output: plan.framegen.output_label })
+      ? t("frame generation through {0} → {1}", [plan.framegen.input_label, plan.framegen.output_label])
       : null;
   return [pairs.join(", "), fg].filter(Boolean).join(t(", plus "));
 }
@@ -222,12 +227,12 @@ function reframeworkSummary(ref: PlannedReframework) {
     ref.variant === "pd-upscaler"
       ? t("the pd-upscaler build for this game")
       : t("praydog's nightly build");
-  if (ref.automatic) return t("Downloads {build} and puts {dll} next to the executable.", { build, dll: ref.dll });
+  if (ref.automatic) return t("Downloads {0} and puts {1} next to the executable.", [build, ref.dll]);
   // The reason is a clause written to sit mid-sentence — "no build is known for
   // this game", "this plugin no longer downloads it for you" — and this is
   // where it starts one.
-  const why = t(ref.reason ?? "it cannot be downloaded from here");
-  return t("{reason} — get {build} from {page}, and put {dll} next to the executable yourself.", { reason: why.charAt(0).toUpperCase() + why.slice(1), build, page: ref.page, dll: ref.dll });
+  const why = ref.reason ? t(ref.reason) : t("it cannot be downloaded from here");
+  return t("{0} — get {1} from {2}, and put {3} next to the executable yourself.", [why.charAt(0).toUpperCase() + why.slice(1), build, ref.page, ref.dll]);
 }
 
 /**
@@ -252,13 +257,16 @@ function PluginStep({
       {!present ? (
         <PanelSectionRow>
           {/* Loud, not a quiet pill. Without this file OptiScaler loads, the
-              live panel connects, the frame rate reads out — and the game
+              {t("live panel connects, the frame rate reads out — and the game")}
               upscales nothing, which is exactly how this was reported: "it
-              shows as live and connected but doesn't seem to be doing
+              {t("shows as live and connected but doesn't seem to be doing")}
               anything". A row nobody reads is how that happened. */}
           <Notice tone="warn" title={t("This game will not upscale yet")}>
-            <Mono>{wanted.plugin}</Mono> {t("has to be next to the executable before OptiScaler can do anything in this game, and it is on Nexus Mods behind a login, so nothing here can fetch it. Get")} {wanted.plugin_name} {t("from")} <Mono>{wanted.plugin_url}</Mono>{" "}
-            {t("and put")} <Mono>{wanted.plugin}</Mono> {t("in the game folder. Until then the panel will connect and report normally while nothing on screen changes.")}
+            <Mono>{wanted.plugin}</Mono>{t(" has to be next to the executable before OptiScaler")}{t(" ")}
+            {t("can do anything in this game, and it is on Nexus Mods behind a login, so nothing")}
+            {t(" here can fetch it. Get")} {wanted.plugin_name} {t("from")} <Mono>{wanted.plugin_url}</Mono>{" "}
+            {t("and put")} <Mono>{wanted.plugin}</Mono>{t(" in the game folder. Until then the panel will")}{t(" ")}
+            {t("connect and report normally while nothing on screen changes.")}
           </Notice>
         </PanelSectionRow>
       ) : null}
@@ -268,19 +276,23 @@ function PluginStep({
           <StepLabel done={present}>
             {present ? (
               <>
-                <Mono>{wanted.plugin}</Mono> {t("is there")}
+                <Mono>{wanted.plugin}</Mono>{t(" is there")}
               </>
             ) : (
               <>
-                {t("Add")} <Mono>{wanted.plugin}</Mono> {t("yourself")}
+                {t("Add")} <Mono>{wanted.plugin}</Mono>{t(" yourself")}
               </>
             )}
           </StepLabel>
         }
         description={
           present
-            ? t("From {plugin}. Nothing else to do for this step.", { plugin: wanted.plugin_name ?? "" })
-            : t("This game also needs {plugin}, which is on Nexus Mods behind a login — nothing here can download it. Put {file} next to the executable: {url}", { plugin: wanted.plugin_name ?? "", file: wanted.plugin, url: wanted.plugin_url ?? "" })
+            ? t("From {0}. Nothing else to do for this step.", [wanted.plugin_name])
+            : t("This game also needs {0}, which is on Nexus Mods behind a login — nothing here can download it. Put {1} next to the executable: {2}", [
+                wanted.plugin_name,
+                wanted.plugin,
+                wanted.plugin_url,
+              ])
         }
         bottomSeparator="standard"
         childrenLayout="inline"
@@ -311,7 +323,7 @@ function HotkeyNote({ plan }: Readonly<{ plan: AutoPlan }>) {
         {t("This entry asks for OptiScaler's overlay to move to")}{" "}
         <Mono>{hotkey.name ?? hotkey.value}</Mono>
         {plan.reframework ? t(", because REFramework's overlay uses Insert too") : ""}{t(". Press")}{" "}
-        <Mono>{hotkey.name ?? hotkey.value}</Mono> {t("in game, not Insert.")}
+        <Mono>{hotkey.name ?? hotkey.value}</Mono>{t(" in game, not Insert.")}
       </Notice>
     </PanelSectionRow>
   );
@@ -502,8 +514,8 @@ export function SetupChecklist({
         await applyLaunchOptions(planned.launch_options);
       }
       toaster.toast({
-        title: t("{name} is set up", { name: detail.name }),
-        body: t("Installed as {filename}.", { filename: planned.filename }),
+        title: t("{0} is set up", [detail.name]),
+        body: t("Installed as {0}.", [planned.filename]),
       });
       await onChanged();
       await onReloadPlan();
@@ -574,7 +586,7 @@ export function SetupChecklist({
       toaster.toast({
         title: result.count > 0 ? t("Compatibility list downloaded") : t("Still could not download it"),
         body: result.count > 0
-          ? t("{count} entries.", { count: result.count })
+                  ? lang() === "zh" ? t("{count} entries.", { count: result.count }) : `${result.count} ${lang() === "pl" ? plural(result.count, "wpis", "wpisy", "wpisów") : result.count === 1 ? "entry" : "entries"}`
           : String(result.meta?.error ?? t("The wiki could not be reached.")),
       });
     } catch (exc) {
@@ -697,7 +709,13 @@ export function SetupChecklist({
   const logSummary = !report?.log_present
     ? t("No log yet. Turn logging on here and launch the game once.")
     : problems > 0
-      ? t("{count} warnings or errors in the log.", { count: problems })
+      ? lang() === "zh" ? t("{count} warnings or errors in the log.", { count: problems }) : `${problems} ${
+          lang() === "pl"
+            ? plural(problems, "ostrzeżenie lub błąd", "ostrzeżenia lub błędy", "ostrzeżeń lub błędów")
+            : problems === 1
+              ? "warning or error"
+              : "warnings or errors"
+        } ${lang() === "pl" ? "w logu." : "in the log."}`
       : t("Nothing wrong in the log.");
   const logPill = !report?.log_present ? (
     <Pill>{t("no log yet")}</Pill>
@@ -765,7 +783,7 @@ export function SetupChecklist({
       : settling
         ? t("Reading this game's entry…")
         : steps >= 4
-          ? steps === 4 ? t("Do all four") : t("Do all {count}", { count: steps })
+          ? t("Do all {0}", [steps === 4 ? t("four") : steps])
           : steps === 3
             ? t("Do all three")
             : steps === 2
@@ -780,16 +798,16 @@ export function SetupChecklist({
               <Notice tone="info">{t("Checking the OptiScaler wiki…")}</Notice>
             ) : planned ? (
               <Notice tone="success" title={t("This game can be set up automatically")}>
-                {t("Matched “")}{planned.game}{t("” on the OptiScaler wiki")}
+                {t("Matched “{0}” on the OptiScaler wiki", [planned.game])}
                 {recommendation?.compatibility
-                  ? t(" — reported {compatibility}", { compatibility: recommendation.compatibility })
+                  ? t(" — reported {0}", [recommendation.compatibility])
                   : ""}
                 .
                 {/* The list row answers on its own; this game's own wiki page
-                    is being fetched behind it and fills the rest in. Said out
+                    {t("is being fetched behind it and fills the rest in. Said out")}
                     loud because the steps below can change when it lands —
-                    but only while it is actually still being fetched. A page
-                    the wiki will not serve stays pending for ever, and saying
+                    {t("but only while it is actually still being fetched. A page")}{t(" ")}
+                    {t("the wiki will not serve stays pending for ever, and saying")}
                     "still reading" about it for ever is a lie the user cannot
                     act on. */}
                 {settling
@@ -831,8 +849,8 @@ export function SetupChecklist({
                   }
                   description={
                     refPresent
-                      ? t("{dll} is next to the executable already. The build this entry asks for goes in over it, and yours is set aside.", { dll: detail.reframework?.dll ?? ref.dll })
-                      : t("OptiScaler cannot hook this game without it — the wiki says so under “{source}”. {summary}", { source: t(ref.source), summary: reframeworkSummary(ref) })
+                      ? t("{0} is next to the executable already. The build this entry asks for goes in over it, and yours is set aside.", [detail.reframework?.dll ?? ref.dll])
+                      : t("OptiScaler cannot hook this game without it — the wiki says so under “{0}”. {1}", [ref.source, reframeworkSummary(ref)])
                   }
                   bottomSeparator="standard"
                   childrenLayout="inline"
@@ -852,8 +870,8 @@ export function SetupChecklist({
 
             <PanelSectionRow>
               <Field
-                label={<StepLabel n={next()}>{t("Install OptiScaler as")} <Mono>{planned.filename}</Mono></StepLabel>}
-                description={t("Into {target}, next to the executable that renders the game.", { target: shorten(detail.target) })}
+                label={<StepLabel n={next()}>{t("Install OptiScaler as")}< Mono>{planned.filename}</Mono></StepLabel>}
+                description={t("Into {0}, next to the executable that renders the game.", [shorten(detail.target)])}
                 bottomSeparator="standard"
                 childrenLayout="inline"
                 childrenContainerWidth="min"
@@ -868,8 +886,8 @@ export function SetupChecklist({
                   label={<StepLabel n={next()}>{t("Set the Steam launch options")}</StepLabel>}
                   description={
                     ref
-                      ? t("{options} — without it Proton loads its own {filename} and its own {dll}, and neither mod runs.", { options: planned.launch_options, filename: planned.filename, dll: ref.dll })
-                      : t("{options} — without it Proton loads its own {filename}.", { options: planned.launch_options, filename: planned.filename })
+                      ? t("{0} — without it Proton loads its own {1} and its own {2}, and neither mod runs.", [planned.launch_options, planned.filename, ref.dll])
+                      : t("{0} — without it Proton loads its own {1}.", [planned.launch_options, planned.filename])
                   }
                   checked={withLaunch}
                   disabled={busy}
@@ -882,7 +900,8 @@ export function SetupChecklist({
             {!appid && needsOverride ? (
               <PanelSectionRow>
                 <Notice tone="warn" title={t("Set the launch options yourself")}>
-                  {t("This game came from a custom folder rather than Steam, so nothing here can set them. Add")} <Mono>{planned.launch_options}</Mono> {t("in whichever launcher starts it.")}
+                  {t("This game came from a custom folder rather than Steam, so nothing here can set")}{t(" ")}
+                  {t("them. Add")} <Mono>{planned.launch_options}</Mono>{t(" in whichever launcher starts it.")}
                 </Notice>
               </PanelSectionRow>
             ) : null}
@@ -892,7 +911,14 @@ export function SetupChecklist({
                 label={
                   <StepLabel n={next()}>
                     {planned.settings.length > 0
-                      ? t("Apply the {count} settings the entry asks for", { count: planned.settings.length })
+                      ? t("Apply the {0} {1} the entry asks for", [
+                          planned.settings.length,
+                          lang() === "zh" ? "项设置" : lang() === "pl"
+                            ? plural(planned.settings.length, "ustawienie", "ustawienia", "ustawień")
+                            : planned.settings.length === 1
+                              ? "setting"
+                              : "settings",
+                        ])
                       : t("Follow this game's wiki entry")}
                   </StepLabel>
                 }
@@ -940,7 +966,8 @@ export function SetupChecklist({
               focusWithinClassName="gpfocuswithin"
               style={{ fontSize: "12px", opacity: 0.6, padding: "4px 0", lineHeight: 1.45 }}
             >
-              {t("Nothing gets lost: any file OptiScaler replaces is set aside and put back when you remove it.")}
+              {t("Nothing gets lost: any file OptiScaler replaces is set aside and put back when you")}{t(" ")}
+              {t("remove it.")}
             </Focusable>
           </PanelSectionRow>
         </PanelSection>
@@ -955,10 +982,18 @@ export function SetupChecklist({
       <PanelSection title={detail.name}>
         <PanelSectionRow>
           <Field
-            label={<StepLabel done>{t("Installed as")} <Mono>{detail.install.filename}</Mono></StepLabel>}
+            label={<StepLabel done>{t("Installed as")}< Mono>{detail.install.filename}</Mono></StepLabel>}
             description={[
               detail.install.version ?? t("unknown build"),
-              backedUp > 0 ? t("{count} files set aside", { count: backedUp }) : null,
+              backedUp > 0
+                ? lang() === "zh" ? t("{count} files set aside", { count: backedUp }) : `${backedUp} ${
+                    lang() === "pl"
+                      ? plural(backedUp, "plik odłożony", "pliki odłożone", "plików odłożonych")
+                      : backedUp === 1
+                        ? "file set aside"
+                        : "files set aside"
+                  }`
+                : null,
               detail.install.managed ? t("managed by this plugin") : t("installed externally"),
             ]
               .filter(Boolean)
@@ -986,7 +1021,7 @@ export function SetupChecklist({
                 description={
                   overrideSet
                     ? launchNow ?? launchWanted
-                    : t("Without {options} Proton loads its own {filename}.", { options: launchWanted, filename: detail.install.filename ?? "" })
+                    : t("Without {0} Proton loads its own {1}.", [launchWanted, detail.install.filename])
                 }
                 checked={overrideSet}
                 disabled={busy}
@@ -998,7 +1033,8 @@ export function SetupChecklist({
             <PanelSectionRow>
               <Field
                 label={<StepLabel>{t("Steam launch options")}</StepLabel>}
-                description={t("Steam did not report this game's launch options, so they cannot be checked from here. Setting them again is harmless.")}
+                description={`Steam did not report this game's launch options, so they cannot be
+                  checked from here. Setting them again is harmless.`}
                 onClick={() => void applyLaunchOptions(launchWanted)}
                 onActivate={() => void applyLaunchOptions(launchWanted)}
                 focusable
@@ -1013,17 +1049,17 @@ export function SetupChecklist({
         ) : null}
 
         {/* Only for the games whose entry asks for it. For everything else
-            there is no such thing as REFramework being missing, and a row
-            saying so would be a permanent unticked step on every game in the
+            {t("there is no such thing as REFramework being missing, and a row")}{t(" ")}
+            {t("saying so would be a permanent unticked step on every game in the")}
             library. */}
         {ref ? (
           <>
             {/* A toggle rather than a tick, and this is the one place the
                 "not a choice" reasoning was wrong. REFramework is required for
-                the game to work — but it is also a third-party DLL that can
-                stop the game booting, and when that happens the only way to
-                find out which of the two mods did it is to remove one. An
-                install with no way to bisect it is a bug report nobody can
+                {t("the game to work — but it is also a third-party DLL that can")}{t(" ")}
+                {t("stop the game booting, and when that happens the only way to")}{t(" ")}
+                {t("find out which of the two mods did it is to remove one. An")}{t(" ")}
+                {t("install with no way to bisect it is a bug report nobody can")}
                 answer. */}
             {ref.automatic || refPresent ? (
               <PanelSectionRow>
@@ -1037,7 +1073,7 @@ export function SetupChecklist({
                     refPresent
                       ? [
                           detail.reframework?.revision
-                            ? t("Build {revision}", { revision: detail.reframework.revision.slice(0, 12) })
+                            ? t("Build {0}", [detail.reframework.revision.slice(0, 12)])
                             : ref.variant === "pd-upscaler"
                               ? t("pd-upscaler build")
                               : t("nightly build"),
@@ -1046,7 +1082,7 @@ export function SetupChecklist({
                             : t("already in the folder"),
                           t("turn off if the game stops launching"),
                         ].join(" · ")
-                      : t("Without it OptiScaler loads and changes nothing on screen — this game's entry says so under “{source}”. {summary}", { source: t(ref.source), summary: reframeworkSummary(ref) })
+                      : t("Without it OptiScaler loads and changes nothing on screen — this game's entry says so under “{0}”. {1}", [ref.source, reframeworkSummary(ref)])
                   }
                   checked={refPresent}
                   disabled={busy}
@@ -1059,7 +1095,7 @@ export function SetupChecklist({
               <PanelSectionRow>
                 <Field
                   label={<StepLabel done={refPresent}>{t("REFramework is missing")}</StepLabel>}
-                  description={t("Without it OptiScaler loads and changes nothing on screen — this game's entry says so under “{source}”. {summary}", { source: t(ref.source), summary: reframeworkSummary(ref) })}
+                  description={t("Without it OptiScaler loads and changes nothing on screen — this game's entry says so under “{0}”. {1}", [ref.source, reframeworkSummary(ref)])}
                   focusable
                   bottomSeparator="standard"
                   childrenLayout="inline"
@@ -1114,7 +1150,7 @@ export function SetupChecklist({
               }
               description={
                 auto
-                  ? t("{settings} — kept up to date.", { settings: settingsSummary(planned) || t("No special settings") })
+                  ? t("{0} — kept up to date.", [settingsSummary(planned) || t("No special settings")])
                   : t("Every option is yours. Turn this on to let the wiki keep the ones this game needs.")
               }
               checked={auto}
@@ -1126,8 +1162,8 @@ export function SetupChecklist({
         ) : null}
 
         {/* Only while this game is up. "Not running" was being listed as the
-            last step of setting a game up, which it never was: nothing about it
-            is a step, and a game sitting in the library is not half-configured
+            {t("last step of setting a game up, which it never was: nothing about it")}{t(" ")}
+            {t("is a step, and a game sitting in the library is not half-configured")}
             for being closed. What the log had to say is one row down, under
             Logs, where it belongs whether or not the game is running. */}
         {running ? (
@@ -1139,7 +1175,7 @@ export function SetupChecklist({
                 </StepLabel>
               }
               description={
-                live?.attached ? t("Live control connected. {summary}", { summary: logSummary }) : liveReason(live)
+                live?.attached ? t("Live control connected. {0}", [logSummary]) : liveReason(live)
               }
               onClick={onLogs}
               onActivate={onLogs}
@@ -1159,7 +1195,7 @@ export function SetupChecklist({
       <PanelSection>
         <PanelSectionRow>
           {/* One row rather than three stacked buttons: on a handheld the
-              things you rarely do should not each cost a screenful, and
+              {t("things you rarely do should not each cost a screenful, and")}
               removing has to stay reachable without hunting for it. */}
           <Focusable style={{ display: "flex", gap: "8px" }} flow-children="horizontal">
             {planned ? (
@@ -1191,9 +1227,7 @@ export function SetupChecklist({
                 padding: "8px 6px",
                 color: "#ff9d9d",
               }}
-            >
-              {t("Remove")}
-            </DialogButton>
+            > {t("Remove")} </DialogButton>
           </Focusable>
         </PanelSectionRow>
         <PanelSectionRow>
@@ -1202,7 +1236,14 @@ export function SetupChecklist({
             style={{ fontSize: "12px", opacity: 0.6, padding: "4px 0", lineHeight: 1.45 }}
           >
             {backedUp > 0
-              ? t("Removing puts back the {count} files it set aside.", { count: backedUp })
+              ? t("Removing puts back the {0} {1} it set aside.", [
+                  backedUp,
+                  lang() === "zh" ? "个文件" : lang() === "pl"
+                    ? plural(backedUp, "plik, który odłożył", "pliki, które odłożył", "plików, które odłożył")
+                    : backedUp === 1
+                      ? "file"
+                      : "files",
+                ])
               : t("Removing takes every file it installed back out.")}
           </Focusable>
         </PanelSectionRow>

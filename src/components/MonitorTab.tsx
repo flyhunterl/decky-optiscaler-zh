@@ -140,12 +140,11 @@ export function MonitorTab({
                   .filter(([, count]) => count > 0)
                   .map(([level, count]) => (
                     <Pill key={level} color={LEVEL_COLORS[level]}>
-                      {t(level)} {count}
+                      {level} {count}
                     </Pill>
                   ))}
                 <div style={{ fontSize: "12px", opacity: 0.6, marginTop: "6px" }}>
-                  {(report.log_size / 1024).toFixed(0)} KB · {report.total_lines ?? 0} {t("lines read")}
-                </div>
+                  {(report.log_size / 1024).toFixed(0)} KB · {report.total_lines ?? 0} {t("lines read")} </div>
               </div>
             </PanelSectionRow>
           </PanelSection>
@@ -154,7 +153,7 @@ export function MonitorTab({
             <PanelSection title={t("What the log is telling you")}>
               {report.hints.map((hint, index) => (
                 <PanelSectionRow key={index}>
-                  <Notice tone="warn">{t(hint)}</Notice>
+                  <Notice tone="warn">{hint}</Notice>
                 </PanelSectionRow>
               ))}
             </PanelSection>
@@ -222,8 +221,8 @@ function LogList({ entries }: { entries: MonitorReport["recent"] }) {
 }
 
 function prettyKey(key: string) {
-  return t(key
+  return key
     .split("_")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" "));
+    .join(" ");
 }

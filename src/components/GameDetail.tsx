@@ -215,9 +215,7 @@ export function GameDetail({
     return (
       <Centered>
         <div>{t("Could not read that game folder.")}</div>
-        <ButtonItem layout="below" onClick={onBack}>
-          {t("Back")}
-        </ButtonItem>
+        <ButtonItem layout="below" onClick={onBack}> {t("Back")} </ButtonItem>
       </Centered>
     );
   }
@@ -372,8 +370,8 @@ export function GameDetail({
               <TabBody>
                 <LiveStats live={liveStatus} />
                 {/* No targetDir here on purpose: switching the upscaler in the
-                    running game belongs in the Quick Access panel, which is
-                    where the game is actually being driven from. This tab is
+                    {t("running game belongs in the Quick Access panel, which is")}{t(" ")}
+                    {t("where the game is actually being driven from. This tab is")}
                     for setting a game up, and its changes take effect at
                     launch. */}
                 <BasicPanel
@@ -412,7 +410,7 @@ export function GameDetail({
     ...(installed && advanced
       ? TABS.map((tab) => ({
           id: tab.id,
-          title: t(tab.title),
+          title: tab.title,
           content: (
             <TabBody>
               <ConfigTab

@@ -109,8 +109,7 @@ export function LibraryBrowser() {
                   await removeCustomLibrary(library.path);
                   await loadLibraries();
                 }}
-              >
-                {t("Remove “")}{library.name}”
+              > {t("Remove “")}{library.name}”
               </ButtonItem>
             </PanelSectionRow>
           ))}

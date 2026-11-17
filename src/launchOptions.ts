@@ -1,4 +1,3 @@
-import { t } from "./i18n";
 /**
  * The Steam launch options this plugin writes, and how to take them back out.
  *
@@ -24,6 +23,7 @@ import { t } from "./i18n";
 import { getLaunchOptions, recordLaunchOptions } from "./api";
 import { readLaunchOptions } from "./hooks/useRunningGame";
 import type { LaunchRecord } from "./types";
+import { t } from "./i18n";
 
 /** What to do with the launch options when OptiScaler is removed. */
 export type LaunchAction = "restore" | "clear" | "keep";
@@ -260,7 +260,7 @@ export function launchChoices(state: LaunchState): LaunchChoice[] {
     action: "keep",
     label: t("Leave them as they are"),
     description: current
-      ? t("Steam keeps passing: {options}", { options: current })
+      ? t("Steam keeps passing: {0}", [current])
       : t("Nothing in Steam is changed."),
     value: null,
   };
@@ -291,7 +291,7 @@ export function launchChoices(state: LaunchState): LaunchChoice[] {
         ? recorded === ""
           ? t("This game had none before OptiScaler was installed.")
           : t("Leaves the launch options empty.")
-        : t("Leaves: {options}", { options: cleared }),
+        : t("Leaves: {0}", [cleared]),
     value: cleared,
   };
 

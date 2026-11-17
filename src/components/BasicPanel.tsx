@@ -102,7 +102,7 @@ function ffxVersionOptions(
       fromGame: true,
       options: reported.map((name, index) => ({
         data: String(index),
-        label: `FSR ${name}`,
+        label: t("FSR {0}", [name]),
         version: name,
       })),
     };
@@ -111,7 +111,7 @@ function ffxVersionOptions(
     fromGame: false,
     options: (option?.options ?? []).map((value) => {
       const label =
-        value === "0" && newest ? `FSR ${newest}` : labelFor(option as OptionMeta, value);
+        value === "0" && newest ? t("FSR {0}", [newest]) : labelFor(option as OptionMeta, value);
       return { data: value, label, version: label.replace(/^FSR\s+/i, "") };
     }),
   };
@@ -411,16 +411,16 @@ export function BasicPanel({
     <>
       {/* The method is offered in automatic mode too. The wiki's pair is the
           better *starting* answer — it is what the game can actually feed —
-          but which generator to run is as much the user's call as the
-          upscaler is, so it is a recommendation printed under the control
+          {t("but which generator to run is as much the user's call as the")}{t(" ")}
+          {t("upscaler is, so it is a recommendation printed under the control")}
           rather than the control's replacement. */}
       <PanelSectionRow>
         <ValueDropdown
           label={t("Method")}
-          description={hint(t(fgPreset?.description ?? "Choose which frame generator to use."))}
+          description={hint(fgPreset?.description ?? t("Choose which frame generator to use."))}
           disabled={busy}
           bottomSeparator={automatic && plannedFg ? "none" : "standard"}
-          options={FG_PRESETS.map((preset) => ({ data: preset.id, label: t(preset.label) }))}
+          options={FG_PRESETS.map((preset) => ({ data: preset.id, label: preset.label }))}
           // A wiki plan writes the pair the entry names, which is a stronger
           // statement than any preset and need not be one of them.
           selected={fgPreset?.id ?? `${rawFgInput} \u2192 ${rawFgOutput}`}
@@ -451,7 +451,7 @@ export function BasicPanel({
         </PanelSectionRow>
       ) : null}
       {/* The FG input and output are read when the swapchain is created, so
-          unlike the frame-generation toggle this one genuinely cannot apply
+          {t("unlike the frame-generation toggle this one genuinely cannot apply")}
           now — OptiScaler's own overlay says the same when they change. */}
       {methodChanged ? (
         <PanelSectionRow>
@@ -472,7 +472,7 @@ export function BasicPanel({
               label={t("Automatic")}
               description={hint(
                 automatic
-                  ? t("Set from “{game}” on the OptiScaler wiki. You choose frame generation and how it runs, the multiplier and the upscaler; everything else follows the entry.", { game: planned.game ?? "" })
+                  ? t("Set from “{0}” on the OptiScaler wiki. You choose frame generation and how it runs, the multiplier and the upscaler; everything else follows the entry.", [planned.game])
                   : t("Let this game's wiki entry set everything except frame generation and how it runs, the multiplier and the upscaler.")
               )}
               checked={automatic}
@@ -496,8 +496,7 @@ export function BasicPanel({
                       </span>
                     ))}
                     {plannedFg && plannedFg.input !== "nofg" ? (
-                      <>
-                        {t(", and frame generation through")} {plannedFg.input_label} →{" "}
+                      <> {t(", and frame generation through")} {plannedFg.input_label} →{" "}
                         {plannedFg.output_label}
                       </>
                     ) : null}
@@ -507,7 +506,7 @@ export function BasicPanel({
                   <>
                     {t("This entry needs no special OptiScaler settings")}
                     {plannedFg && plannedFg.input !== "nofg"
-                      ? t(" beyond frame generation through {input} → {output}", { input: plannedFg.input_label, output: plannedFg.output_label })
+                      ? t(" beyond frame generation through {0} → {1}", [plannedFg.input_label, plannedFg.output_label])
                       : ""}
                     {t(". Turn this off to get every option back.")}
                   </>
@@ -540,15 +539,14 @@ export function BasicPanel({
             is one glance rather than a scroll. */}
         {liveFg !== null ? (
           <PanelSectionRow>
-            <div style={{ padding: "0 0 6px", fontSize: "12px", opacity: 0.85 }}>
-              {t("In game:")}{" "}
+            <div style={{ padding: "0 0 6px", fontSize: "12px", opacity: 0.85 }}> {t("In game:")}{" "}
               {liveFg ? <Pill color="#2f6b3f">{t("ON")}</Pill> : <Pill color="#6b2f2f">{t("OFF")}</Pill>}
               {typeof live?.fps === "number" && live.fps > 0 ? (
                 <span style={{ opacity: 0.75 }}>{live.fps.toFixed(0)} fps</span>
               ) : null}
               {/* Frame generation can only add frames, so a presented rate
-                  well above the rendered one is the evidence it is really
-                  interpolating -- and the same numbers staying equal are the
+                  {t("well above the rendered one is the evidence it is really")}{t(" ")}
+                  {t("interpolating -- and the same numbers staying equal are the")}
                   evidence that it is not, whatever the toggle above says. */}
               {typeof live?.base_fps === "number" &&
               typeof live?.total_fps === "number" &&
@@ -556,7 +554,7 @@ export function BasicPanel({
               live.total_fps > live.base_fps * 1.4 ? (
                 <span style={{ opacity: 0.75 }}>
                   {" "}
-                  · {live.base_fps.toFixed(0)} {t("rendered →")}{" "}
+                  · {live.base_fps.toFixed(0)} {t("rendered")} →{" "}
                   {live.total_fps.toFixed(0)} {t("presented")}
                 </span>
               ) : liveFg && fgArmed ? (
@@ -576,7 +574,7 @@ export function BasicPanel({
 
         {/* Which FidelityFX frame generator the FSR FG output runs — the
             overlay's "FFX FG" combo and its "Change FG" button. Unlike the
-            method above it this one really does change mid-game: OptiScaler
+            {t("method above it this one really does change mid-game: OptiScaler")}
             rebuilds the FG context when both of its change flags are raised,
             which is what the in-game plugin does alongside the write. */}
         {ffxUsable && ffxChoices.options.length > 0 ? (
@@ -597,7 +595,7 @@ export function BasicPanel({
               // The ini can hold an index this game's runtime does not offer —
               // it was set for another game, or by an older release with a
               // different list.
-              describe={(index) => t("Generator {index} (not offered here)", { index })}
+              describe={(index) => t("Generator {0} (not offered here)", [index])}
               onPick={(index) => {
                 setFfxFgChanged(true);
                 onApply(ffxFgChanges(index));
@@ -607,12 +605,13 @@ export function BasicPanel({
         ) : null}
 
         {/* Attached, but the in-game plugin could not find the two flags that
-            make OptiScaler rebuild — so this one is recorded and nothing more.
+            {t("make OptiScaler rebuild — so this one is recorded and nothing more.")}
             Said plainly rather than left to look like it worked. */}
         {ffxNotLive ? (
           <PanelSectionRow>
             <Notice tone="info">
-              {t("Saved. This game's frame generator cannot be rebuilt from here, so it changes when the game restarts.")}
+              {t("Saved. This game's frame generator cannot be rebuilt from here, so it changes")}{t(" ")}
+              {t("when the game restarts.")}
             </Notice>
           </PanelSectionRow>
         ) : null}
@@ -644,8 +643,8 @@ export function BasicPanel({
         ) : null}
 
         {/* Only when there is something to say. The panel used to explain the
-            restart path and OptiScaler's own hotkey here whether or not either
-            was relevant, which is noise on a page for a game that is not even
+            {t("restart path and OptiScaler's own hotkey here whether or not either")}{t(" ")}
+            {t("was relevant, which is noise on a page for a game that is not even")}
             running. */}
         {!compact && live?.attached ? (
           <PanelSectionRow>
@@ -661,13 +660,13 @@ export function BasicPanel({
           <ValueDropdown
             label={t("Override upscaler with")}
             description={hint(
-              t(upscalerPreset?.description ?? "Replaces whichever upscaler the game asks for.")
+              upscalerPreset?.description ?? t("Replaces whichever upscaler the game asks for.")
             )}
             disabled={busy}
             bottomSeparator="standard"
             options={upscalerChoices.map((preset) => ({
               data: preset.id,
-              label: t(preset.label),
+              label: preset.label,
             }))}
             // The Advanced page can set a backend no preset covers — fsr21, or
             // one of the dx11on12 variants. Showing "Auto" for those said the
@@ -688,7 +687,7 @@ export function BasicPanel({
             2.3.4 to 4.1.1 and OptiScaler names it "FSR 3.X/4" for exactly that
             reason; which one it actually runs is this index, which the overlay
             asks for separately under "FFX Settings" as its "FFX Upscaler"
-            combo. It sits directly under the backend it qualifies, and only
+            {t("combo. It sits directly under the backend it qualifies, and only")}
             when that backend is the FidelityFX one — nothing else reads it. */}
         {ffxUpsUsable && ffxUpsChoices.options.length > 0 ? (
           <PanelSectionRow>
@@ -708,7 +707,7 @@ export function BasicPanel({
               // The ini can hold an index this game's runtime does not offer —
               // it was set for another game, or written from the list a
               // different FidelityFX build reported.
-              describe={(index) => t("Version {index} (not offered here)", { index })}
+              describe={(index) => t("Version {0} (not offered here)", [index])}
               onPick={(index) => {
                 setFfxUpscalerChanged(true);
                 onApply(
@@ -724,19 +723,20 @@ export function BasicPanel({
         ) : null}
 
         {/* Attached, but nothing to rebuild: the game has not built an upscaler
-            yet, so this was recorded and no more. Said plainly rather than left
+            {t("yet, so this was recorded and no more. Said plainly rather than left")}
             to look as though the version changed. */}
         {ffxUpsNotLive ? (
           <PanelSectionRow>
             <Notice tone="info">
-              {t("Saved. The game has not started upscaling yet, so the version changes as soon as it does.")}
+              {t("Saved. The game has not started upscaling yet, so the version changes as soon")}
+              {t(" as it does.")}
             </Notice>
           </PanelSectionRow>
         ) : null}
 
         {/* Immediately below the dropdown it belongs to, and only once a
-            different upscaler has been picked: OptiScaler rebuilds the feature
-            when this runs, which costs a frame, so it is not something to offer
+            {t("different upscaler has been picked: OptiScaler rebuilds the feature")}{t(" ")}
+            {t("when this runs, which costs a frame, so it is not something to offer")}
             for its own sake. */}
         {canSwitchNow ? (
           <PanelSectionRow>
@@ -769,7 +769,8 @@ export function BasicPanel({
         {int8Selected ? (
           <PanelSectionRow>
             <Notice tone="info" title={t("FSR 4 Lite for the next launch")}>
-              {t("INT8 Lite comes from the bundled Vulkan driver DLL (amdvkffx64), so there is nothing to download. Check the game's watermark for FSR4; plain FSR3 means the driver fell back. Frame generation is configured separately.")}
+              {t("INT8 Lite comes from the bundled Vulkan driver DLL (amdvkffx64), so there is")}{t(" ")}{t("nothing to download. Check the game's watermark for FSR4; plain FSR3 means the")}{t(" ")}
+              {t("driver fell back. Frame generation is configured separately.")}
             </Notice>
           </PanelSectionRow>
         ) : needsInt8 || ffxUpsNeedsInt8 ? (
@@ -781,14 +782,16 @@ export function BasicPanel({
         ) : fsr4Selected && !compact ? (
           <PanelSectionRow>
             <Notice tone="info" title={t("FSR 4 selected")}>
-              {t("Uses OptiScaler's FidelityFX backend with its own GPU detection. OptiScaler only picks FSR 4 by itself on RDNA 3 and RDNA 4, which is why choosing it here also sets the FSR backend explicitly.")}
+              {t("Uses OptiScaler's FidelityFX backend with its own GPU detection. OptiScaler only")}{t(" ")}
+              {t("picks FSR 4 by itself on RDNA 3 and RDNA 4, which is why choosing it here also")}{t(" ")}
+              {t("sets the FSR backend explicitly.")}
             </Notice>
           </PanelSectionRow>
         ) : null}
       </PanelSection>
 
       {/* Each watermark belongs to the thing that prints it: the FSR 4 badge
-          to the FidelityFX upscaler, the FG badge to generated frames -- so
+          {t("to the FidelityFX upscaler, the FG badge to generated frames -- so")}
           each toggle appears only while that thing is configured to run. */}
       {ffxUpsUsable || fgOn ? (
         <PanelSection title={t("Watermarks")}>

@@ -74,7 +74,7 @@ export function OptipatcherPanel({ targetDir }: { targetDir: string }) {
           {status.installed
             ? t("OptiScaler shows (OP) next to the game title in its overlay when a patch actually applied, and Spoof reads OFF.")
             : t("Some games — Red Dead Redemption 2 among them — need it before OptiScaler can use their DLSS inputs. It does nothing in games it has no patterns for.")}{" "}
-          {t("Build:")} {status.version}.
+          {t("Build: {0}.", [status.version])}
         </Notice>
       </PanelSectionRow>
     </PanelSection>

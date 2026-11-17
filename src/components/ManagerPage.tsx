@@ -17,6 +17,7 @@ import { LibraryBrowser } from "./LibraryBrowser";
 import { NowPlaying } from "./NowPlaying";
 import { SettingsTab } from "./SettingsTab";
 import { t } from "../i18n";
+import { useLang } from "../i18n";
 
 interface Selection {
   path: string;
@@ -26,6 +27,7 @@ interface Selection {
 
 /** Full-screen page: library browser, or one game's detail view. */
 export function ManagerPage() {
+  useLang();
   const [status, setStatus] = useState<PayloadStatus | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [preparing, setPreparing] = useState(false);
@@ -68,7 +70,9 @@ export function ManagerPage() {
           // target has moved: the folder was worked out from the shortcut's
           // executable and there was no executable there to work from.
           setResolveError(
-            t("Neither Steam nor this game's shortcut points at a folder that exists, so it cannot be opened directly. Pick it from the library list, or add the folder it lives in as a custom library."),
+            t("Neither Steam nor this game's shortcut points at a folder that exists, ") +
+              t("so it cannot be opened directly. Pick it from the library list, or add ") +
+              t("the folder it lives in as a custom library."),
           );
         }
       } catch (err) {
@@ -132,7 +136,8 @@ export function ManagerPage() {
             ) : (
               <Notice tone="error" title={t("No archive tool found")}>
                 {t("Extracting OptiScaler needs one of")} <code>7z</code>, <code>7zz</code>,
-                <code> 7za</code>, <code>7zr</code> {t("or")} <code>bsdtar</code>{t(", none of which are on this system.")}
+                <code> 7za</code>, <code>7zr</code> {t("or")} <code>bsdtar</code>{t(", none of which are on")}
+                {t(" this system.")}
               </Notice>
             )}
           </PanelSectionRow>

@@ -14,12 +14,12 @@ interface Props {
 }
 
 const GPU_NOTE: Record<string, string> = {
-  native: "This GPU runs FSR 4 natively.",
-  int8: "This GPU can run FSR 4 through the INT8 model.",
-  experimental: "Select FSR 4.1.1b — Steam Deck in Basic settings for experimental RDNA2 upscaling.",
+  native: t("This GPU runs FSR 4 natively."),
+  int8: t("This GPU can run FSR 4 through the INT8 model."),
+  experimental: t("Select FSR 4 Lite — Steam Deck to force the INT8 Lite model."),
   unsupported:
-    "AMD supports FSR 4 on RDNA 3 and RDNA 4 only. RDNA 2 — which includes the Steam Deck — is not supported yet.",
-  unknown: "Could not identify this GPU from sysfs.",
+    t("AMD supports FSR 4 on RDNA 3 and RDNA 4 only. RDNA 2 — which includes the Steam Deck — is not supported yet."),
+  unknown: t("Could not identify this GPU from sysfs."),
 };
 
 /**
@@ -64,7 +64,7 @@ export function Fsr4Panel({ targetDir, sources, gpu, onChanged }: Props) {
             )}
             {gpu?.generation ? <Pill>{gpu.generation}</Pill> : null}
           </div>
-          <KeyValue label={t("Upscaler build")} value={t(build?.label ?? "Unknown")} />
+          <KeyValue label={t("Upscaler build")} value={build?.label ?? t("Unknown")} />
           <KeyValue
             label={<Mono>amd_fidelityfx_upscaler_dx12.dll</Mono>}
             value={
@@ -81,7 +81,7 @@ export function Fsr4Panel({ targetDir, sources, gpu, onChanged }: Props) {
       {ffx?.fsr4_capable ? (
         <PanelSectionRow>
           <Notice tone="success" title={t("FSR 4 is present")}>
-            {t("On Steam Deck, select")} <b>FSR 4 Lite — Steam Deck</b> {t("in Basic settings. This enables the bundled INT8 Lite model.")}
+            {t("On Steam Deck, select")} <b>{t("FSR 4 Lite — Steam Deck")}</b>{t("in Basic settings. This enables the bundled INT8 Lite model.")}
           </Notice>
         </PanelSectionRow>
       ) : null}
@@ -89,8 +89,7 @@ export function Fsr4Panel({ targetDir, sources, gpu, onChanged }: Props) {
       {problems.length > 0 ? (
         <PanelSectionRow>
           <Notice tone="warn" title={t("Some files did not install cleanly")}>
-            {problems.join(", ")}{t(". For a changed FSR 4 build, enable it again in Basic settings or restore the bundled upscaler. Reinstall to repair other files.")}
-          </Notice>
+            {problems.join(", ")}{t(". For a changed FSR 4 build, enable it again in Basic settings or restore the bundled upscaler. Reinstall to repair other files.")} </Notice>
         </PanelSectionRow>
       ) : null}
 
@@ -98,7 +97,7 @@ export function Fsr4Panel({ targetDir, sources, gpu, onChanged }: Props) {
         <PanelSectionRow>
           <Notice tone={gpu.fsr4 === "unsupported" ? "warn" : "info"} title={t("This device")}>
             {gpu.name ? `${gpu.name}. ` : ""}
-            {t(GPU_NOTE[gpu.fsr4] ?? GPU_NOTE.unknown)}
+            {GPU_NOTE[gpu.fsr4] ?? GPU_NOTE.unknown}
           </Notice>
         </PanelSectionRow>
       ) : null}
@@ -132,7 +131,9 @@ export function Fsr4Panel({ targetDir, sources, gpu, onChanged }: Props) {
         <>
           <PanelSectionRow>
             <Notice tone="info" title={t("Optional: driver FSR 4")}>
-              {t("OptiScaler can also take FSR 4 from AMD's")} <Mono>amdxcffx64.dll</Mono> {t("instead of the bundled SDK. Only needed if you want a specific driver build — found these on this device:")}
+              {t("OptiScaler can also take FSR 4 from AMD's")} <Mono>amdxcffx64.dll</Mono>{t(" instead of")}{t(" ")}
+              {t("the bundled SDK. Only needed if you want a specific driver build — found these")}
+              {t(" on this device:")}
             </Notice>
           </PanelSectionRow>
           {sources.map((source) => (

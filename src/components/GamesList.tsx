@@ -152,7 +152,7 @@ export function GamesList({ onOpenGame }: { onOpenGame: (game: Game) => void }) 
                 setShown((value) => value + PAGE_SIZE);
               }}
             >
-              {t("Show next")} {Math.min(PAGE_SIZE, remaining)} {t("of")} {remaining} {t("more")}
+              {t("Show next {0} of {1} more", [Math.min(PAGE_SIZE, remaining), remaining])}
             </ButtonItem>
           </PanelSectionRow>
         ) : null}
@@ -163,7 +163,7 @@ export function GamesList({ onOpenGame }: { onOpenGame: (game: Game) => void }) 
               onActivate={() => setShown(PAGE_SIZE)}
               style={{ padding: "6px 0", fontSize: "12px", opacity: 0.7 }}
             >
-              {t("Back to the first")} {PAGE_SIZE}
+              {t("Back to the first {0}", [PAGE_SIZE])}
             </Focusable>
           </PanelSectionRow>
         ) : null}
@@ -188,7 +188,7 @@ function describePlayed(when: number | null | undefined) {
   const days = Math.floor((Date.now() / 1000 - when) / 86400);
   if (days <= 0) return t("played today");
   if (days === 1) return t("played yesterday");
-  if (days < 30) return t("played {days} days ago", { days });
+  if (days < 30) return t("played {0} days ago", [days]);
   const months = Math.floor(days / 30);
-  return months === 1 ? t("played a month ago") : t("played {months} months ago", { months });
+  return months === 1 ? t("played a month ago") : t("played {0} months ago", [months]);
 }

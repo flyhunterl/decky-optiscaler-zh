@@ -14,6 +14,12 @@
 
 高级设置中由 `src/config/generatedSchema.ts` 自动生成的选项标签及说明、在线 wiki 正文和游戏日志暂保留原文。
 
+## 当前版本：0.0.29 汉化版
+
+已同步上游 0.0.29，保留默认简体中文，并兼容上游英文、波兰语翻译机制。内置 OptiScaler 更新到 2026-11-16 nightly，实时控制模块与其配套。
+
+从旧版升级后，请退出游戏，在对应游戏页面重新安装 OptiScaler，再执行一次 **“重新安装实时控制”**，然后重新启动游戏；仅替换 Decky 插件不会自动更新已放入游戏文件夹的组件。
+
 ## 下载与安装汉化版
 
 1. 前往本仓库的 [Releases](https://github.com/flyhunterl/decky-optiscaler-zh/releases/latest)，下载 **`Decky OptiScaler zh.zip`**。GitHub 自动生成的 `Source code` 压缩包是源码，不是可安装插件。
@@ -32,7 +38,7 @@ pnpm exec tsc --noEmit
 node scripts/check-i18n.mjs
 ```
 
-翻译集中在 `src/i18n/zh.ts`；源码使用英文原文作为 key，通过 `t()` 在显示时查找译文。合并上游更新后，检查新增 UI 文案和占位符；不要翻译后端标识符或修改自动生成配置。每修改一个文件，执行构建和测试，通过后继续。
+翻译集中在 `src/i18n/zh.ts`，运行时使用上游 `src/i18n.ts`，默认简体中文；源码使用英文原文作为 key，通过 `t()` 在显示时查找译文。新增文案优先沿用上游的 `{0}`、`{1}` 占位符和数组参数；旧版命名占位符仍兼容。合并上游更新后，检查新增 UI 文案和占位符；不要翻译后端标识符或修改自动生成配置。每修改一个文件，执行构建和测试，通过后继续。
 
 ## 上游项目说明（英文）
 
@@ -44,7 +50,7 @@ configures [OptiScaler](https://github.com/optiscaler/OptiScaler) per game from 
 OptiScaler's settings, with a gamepad. The ones OptiScaler can change on the fly apply to the
 running game; the rest say plainly that they take effect on the next launch.
 
-OptiScaler v10.0.0-pre1 (nightly 2026-11-04) is bundled, together with the FidelityFX SDK
+OptiScaler v10.0.0-pre1 (nightly 2026-11-16) is bundled, together with the FidelityFX SDK
 4.1.2 upscalers it reads (`amd_fidelityfx_upscaler_dx12.dll` and
 `amd_fidelityfx_upscaler_vk.dll`, carrying the FSR 4 and FSR 4 INT8-Lite models), so
 installing works offline and every game gets the same build.

@@ -83,24 +83,29 @@ function Measurements({ status }: Readonly<{ status: LiveStatus }>) {
         <KeyValue label={t("Presented")} value={fps(status.total_fps)} />
         <KeyValue label={t("Rendered")} value={fps(status.base_fps)} />
         {/* The raw slots, named after where in State they came from rather than
-            after a role: which one is the presented interval is decided from
-            the numbers above, and seeing both is how a slot that was never
+            {t("after a role: which one is the presented interval is decided from")}{t(" ")}
+            {t("the numbers above, and seeing both is how a slot that was never")}
             written tells itself apart from a generator that is idle. */}
         <KeyValue
           label={t("Intervals")}
-          value={t("{present} present · {fg} fg · {counted} counted", { present: ms(status.presented_ms), fg: ms(status.rendered_ms), counted: fps(status.fps) })}
+          value={t("{0} present · {1} fg · {2} counted", [ms(status.presented_ms), ms(status.rendered_ms), fps(status.fps)])}
         />
         {/* Which build of the in-game plugin produced the line above. An older
-            one does not report the intervals at all, and the two rates are then
-            missing for a reason that has nothing to do with how they are
-            derived — so the version belongs next to the numbers, not somewhere
+            {t("one does not report the intervals at all, and the two rates are then")}{t(" ")}
+            {t("missing for a reason that has nothing to do with how they are")}{t(" ")}
+            {t("derived — so the version belongs next to the numbers, not somewhere")}
             else on the page. */}
         <KeyValue
           label={t("In-game plugin")}
           value={
             status.schema === null || status.schema === undefined
               ? t("did not report a version")
-              : t("format {schema}{age}", { schema: status.schema, age: status.asi_current === false ? t(" · older than the one shipped here") : status.asi_current ? t(" · current") : "" })
+              : t("format {0}", [status.schema]) +
+                (status.asi_current === false
+                  ? t(" · older than the one shipped here")
+                  : status.asi_current
+                    ? t(" · current")
+                    : "")
           }
         />
         {rates && !rates.generating ? (
@@ -128,7 +133,9 @@ function XodusProbeResult({ probe }: Readonly<{ probe: ChainViewProbe }>) {
   if (probe.views.length === 0) {
     return (
       <div>
-        {t("No chain views found. A view exists only while its game is running; with none, the game starts straight from its own folder and a dxgi.dll installed there loads from it.")}
+        {t("No chain views found. A view exists only while its game is running; ")}
+        {t("with none, the game starts straight from its own folder and a")}{t(" ")}
+        {t("dxgi.dll installed there loads from it.")}
       </div>
     );
   }
@@ -180,7 +187,8 @@ export function LivePanel({ targetDir, status, onChanged }: Props) {
   // the user nothing about what to do next.
   const chain = status.attached ? null : !status.asi_available ? (
     <Notice tone="warn" title={t("Not included in this build")}>
-      {t("This copy of the plugin was packaged without the live-control module, so every setting needs a game restart.")}
+      {t("This copy of the plugin was packaged without the live-control module, so every setting")}{t(" ")}
+      {t("needs a game restart.")}
     </Notice>
   ) : !status.asi_installed ? (
     <Notice tone="info" title={t("Not installed for this game")}>
@@ -188,11 +196,13 @@ export function LivePanel({ targetDir, status, onChanged }: Props) {
     </Notice>
   ) : status.load_enabled === false ? (
     <Notice tone="warn" title={t("OptiScaler is not set to load plugins")}>
-      <b>{t("LoadAsiPlugins")}</b> {t("is off in OptiScaler.ini, and it defaults to off — so the plugin is installed but never loaded. Use")} <b>{t("Add live control")}</b> {t("below to switch it on.")}
+      <b>{t("LoadAsiPlugins")}</b>{t(" is off in OptiScaler.ini, and it defaults to off — so the plugin")}{t(" ")}
+      {t("is installed but never loaded. Use")} <b>{t("Add live control")}</b>{t(" below to switch it on.")}
     </Notice>
   ) : status.loaded_by_optiscaler === false ? (
     <Notice tone="warn" title={t("OptiScaler did not load it")}>
-      {t("OptiScaler searched its plugins folder this run and did not load the module. Check that it is still in")} <Mono>plugins/</Mono> {t("next to OptiScaler.")}
+      {t("OptiScaler searched its plugins folder this run and did not load the module. Check that")}{t(" ")}
+      {t("it is still in")} <Mono>plugins/</Mono>{t(" next to OptiScaler.")}
     </Notice>
   ) : null;
 
@@ -201,17 +211,19 @@ export function LivePanel({ targetDir, status, onChanged }: Props) {
   ) : status.attached ? (
     <Notice tone="success" title={t("Connected to the running game")}>
       {t("Frame generation")}
-      {status.can_switch_upscaler ? t(" and the upscaler apply") : t(" applies")} {t("immediately.")}
-      {status.can_switch_upscaler ? "" : ` ${upscalerBlockedReason(status)}`}
+      {status.can_switch_upscaler ? t(" and the upscaler apply") : t(" applies")}{t(" immediately.")}
+      {status.can_switch_upscaler ? "" : t(" {0}", [upscalerBlockedReason(status)])}
     </Notice>
   ) : status.state === "failed" ? (
     <Notice tone="warn" title={t("Loaded, but could not attach")}>
-      {status.error || t("It could not locate OptiScaler's settings in memory.")} {t("This usually means the game is running a different OptiScaler build than the one bundled here. Everything still works through a restart.")}
+      {status.error || t("It could not locate OptiScaler's settings in memory.")}{t(" This usually")}
+      {t("means the game is running a different OptiScaler build than the one bundled here.")}{t(" ")}
+      {t("Everything still works through a restart.")}
     </Notice>
   ) : (
     <Notice tone="info" title={t("Installed, waiting for the game")}>
       {t("It reports in a few seconds after the game starts.")}
-      {status.state !== "absent" ? t(" Last state: {state}.", { state: t(status.state) }) : ""}
+      {status.state !== "absent" ? t(" Last state: {0}.", [status.state]) : ""}
       {status.loaded_by_optiscaler ? t(" OptiScaler's log says it was loaded.") : ""}
     </Notice>
   );
@@ -223,27 +235,30 @@ export function LivePanel({ targetDir, status, onChanged }: Props) {
       <Measurements status={status} />
 
       {/* The plugin derives its own folder from where OptiScaler loaded it. If
-          that ever disagrees with the folder being managed, it is writing where
+          {t("that ever disagrees with the folder being managed, it is writing where")}
           nothing is reading — which is exactly how it failed silently before. */}
       {status.dir_matches === false ? (
         <PanelSectionRow>
           <Notice tone="warn" title={t("Reporting from a different folder")}>
-            {t("The in-game plugin is writing to")} <Mono>{status.dir}</Mono>{t(", which is not this game's OptiScaler folder. Reinstall live control below.")}
+            {t("The in-game plugin is writing to")} <Mono>{status.dir}</Mono>{t(", which is not this")}{t(" ")}
+            {t("game's OptiScaler folder. Reinstall live control below.")}
           </Notice>
         </PanelSectionRow>
       ) : null}
 
       {/* The plugin ships an ASI; each game holds its own copy of it, taken at
           set-up time. Updating the plugin does not update those, so a game can
-          be attached and answering while missing everything added since — which
-          reads as the new feature not existing rather than as an old plugin.
-          The copy is deliberately not offered while the game is running: the
-          DLL is mapped into it, and truncating a mapped file is how you take
+          {t("be attached and answering while missing everything added since — which")}{t(" ")}
+          {t("reads as the new feature not existing rather than as an old plugin.")}{t(" ")}
+          {t("The copy is deliberately not offered while the game is running: the")}{t(" ")}
+          {t("DLL is mapped into it, and truncating a mapped file is how you take")}
           the game down with you. */}
       {status.asi_current === false ? (
         <PanelSectionRow>
           <Notice tone="warn" title={t("The in-game plugin is out of date")}>
-            {t("This game has an older build of the live-control plugin than the one shipped here. It still works, but anything added since is missing — including the rendered frame rate and the FSR version list.")}
+            {t("This game has an older build of the live-control plugin than the one shipped here.")}{t(" ")}
+            {t("It still works, but anything added since is missing — including the rendered frame")}{t(" ")}
+            {t("rate and the FSR version list.")}
             {status.attached
               ? t(" Close the game, then reinstall live control here.")
               : t(" Reinstall live control below.")}
@@ -323,9 +338,9 @@ export function LivePanel({ targetDir, status, onChanged }: Props) {
       ) : null}
 
       {/* Xodus Nexus runs encrypted games out of a temporary chain view -- the
-          directory the game's executable actually starts from. The backend is
-          closed, so whether the files this plugin installed were linked into
-          that view can only be read, not assumed. Run it while the game is
+          {t("directory the game's executable actually starts from. The backend is")}{t(" ")}
+          {t("closed, so whether the files this plugin installed were linked into")}{t(" ")}
+          {t("that view can only be read, not assumed. Run it while the game is")}
           running; a view stops existing when the launch ends. */}
       <PanelSectionRow>
         <ButtonItem

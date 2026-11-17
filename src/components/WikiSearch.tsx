@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { searchWiki } from "../api";
 import type { WikiSearchResult } from "../types";
 import { Notice, Pill, RowButton } from "./Common";
-import { t } from "../i18n";
+import { lang, plural, t } from "../i18n";
 
 /** Manual compatibility-list picker, for when name matching gets it wrong. */
 export function WikiSearch({
@@ -51,7 +51,7 @@ export function WikiSearch({
       </PanelSectionRow>
       <PanelSectionRow>
         <ButtonItem layout="below" onClick={() => void run(query)}>
-          {t("Search")} {count > 0 ? t("{count} entries", { count }) : ""}
+          {t("Search")}{count > 0 ? lang() === "zh" ? ` ${t("{count} entries", { count })}` : ` ${count} ${lang() === "pl" ? plural(count, "wpis", "wpisy", "wpisów") : count === 1 ? "entry" : "entries"}` : ""}
         </ButtonItem>
       </PanelSectionRow>
 

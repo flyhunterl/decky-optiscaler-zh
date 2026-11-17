@@ -61,7 +61,8 @@ export function NowPlaying({
       <PanelSection title={t("Nothing running")}>
         <PanelSectionRow>
           <Notice tone="info">
-            {t("Start a game and its frame generation, upscaler and frame rate appear here. Until then, pick a game to set up.")}
+            {t("Start a game and its frame generation, upscaler and frame rate appear here. Until")}{t(" ")}
+            {t("then, pick a game to set up.")}
           </Notice>
         </PanelSectionRow>
         <PanelSectionRow>

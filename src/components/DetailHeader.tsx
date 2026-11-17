@@ -1,7 +1,7 @@
-import { t } from "../i18n";
 import { DialogButton, Focusable } from "@decky/ui";
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { t } from "../i18n";
 
 /**
  * One compact row instead of a stack of PanelSections.
@@ -32,7 +32,7 @@ export function DetailHeader({
       }}
     >
       {/* A DialogButton, not a bare <button>: only Steam's own buttons are
-          reachable with the D-pad, and a back action nothing can focus is a
+          {t("reachable with the D-pad, and a back action nothing can focus is a")}
           back action a controller does not have. */}
       {onBack ? (
         <DialogButton
@@ -46,9 +46,7 @@ export function DetailHeader({
             fontSize: "12px",
             padding: "3px 9px",
           }}
-        >
-          {t("‹ Back")}
-        </DialogButton>
+        > {t("‹ Back")} </DialogButton>
       ) : null}
       <span
         style={{

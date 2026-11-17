@@ -35,7 +35,7 @@ const uiProperties = new Set(["label", "description", "title", "placeholder", "s
 const technicalText = text => !/[A-Za-z]/.test(text) || /^(?:Decky OptiScaler|OptiScaler|OptiPatcher|REFramework|Steam Deck|Proton|FSR.*|DLSS.*|XeSS.*|XeFG|OptiFG.*|FidelityFX|FFX|GPU|Wine\/Proton|fps|FPS|KB ·|LoadAsiPlugins|FGType|WINEDLLOVERRIDES|[\w.-]+\.(?:dll|asi|ini|log|exe)|[\w.-]+\/|7z|7zz|7za|7zr|bsdtar)$/.test(text);
 let calls = 0;
 for (const file of files) {
-  if (file.includes(`${path.sep}i18n${path.sep}`)) continue;
+  if (file.includes(`${path.sep}i18n${path.sep}`) || path.basename(file) === "i18n.ts") continue;
   const source = read(file);
   for (const diagnostic of source.parseDiagnostics) errors.push(`${path.relative(root, file)}: ${ts.flattenDiagnosticMessageText(diagnostic.messageText, " ")}`);
   walk(source, node => {
@@ -51,7 +51,7 @@ for (const file of files) {
       if (!dictionary.has(key.text)) errors.push(`${at}: missing translation: ${JSON.stringify(key.text)}`);
       if (key.text.includes("${")) errors.push(`${at}: literal template interpolation in key`);
       const vars = node.arguments[1];
-      const supplied = vars && ts.isObjectLiteralExpression(vars) ? vars.properties.map(property => property.name?.text) : [];
+      const supplied = vars && ts.isObjectLiteralExpression(vars) ? vars.properties.map(property => property.name?.text) : vars && ts.isArrayLiteralExpression(vars) ? vars.elements.map((_, index) => String(index)) : [];
       for (const variable of placeholders(key.text)) if (!supplied.includes(variable)) errors.push(`${at}: missing variable {${variable}}`);
     }
     if (ts.isBinaryExpression(node) && comparisons.has(node.operatorToken.kind) && (containsTranslation(node.left) || containsTranslation(node.right))) errors.push(`${at}: translation used in a logic comparison`);

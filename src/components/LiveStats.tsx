@@ -98,7 +98,7 @@ export function LiveTiles({ live, fgSub }: { live: LiveStatus | null; fgSub?: st
   if (!live?.attached) return null;
   const rate = (value: number | null | undefined) =>
     typeof value === "number" && value > 0 ? value.toFixed(0) : "—";
-  const fg = typeof live.fg_enabled === "boolean" ? (live.fg_enabled ? t("ON") : t("OFF")) : "—";
+  const fg = typeof live.fg_enabled === "boolean" ? (live.fg_enabled ? "ON" : "OFF") : "—";
   const rates = liveFrameRates(live);
   const upscaler = liveUpscalerLabel(live);
   return (
@@ -115,7 +115,7 @@ export function LiveTiles({ live, fgSub }: { live: LiveStatus | null; fgSub?: st
           />
         </>
       ) : (
-        <Tile label="fps" value={rate(live.fps)} grow={0.7} min={76} />
+        <Tile label={t("fps")} value={rate(live.fps)} grow={0.7} min={76} />
       )}
       <Tile
         label={t("frame gen")}

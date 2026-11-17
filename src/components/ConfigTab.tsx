@@ -5,7 +5,7 @@ import { countOverrides, optionId } from "../config/values";
 import type { ConfigValues, OptionMeta } from "../types";
 import { Notice } from "./Common";
 import { OptionControl } from "./OptionControl";
-import { t } from "../i18n";
+import { lang, plural, t } from "../i18n";
 
 interface Props {
   tabId: string;
@@ -36,7 +36,7 @@ export function ConfigTab({
     <>
       {blurb ? (
         <PanelSectionRow>
-          <Notice tone="info">{t(blurb)}</Notice>
+          <Notice tone="info">{blurb}</Notice>
         </PanelSectionRow>
       ) : null}
 
@@ -95,13 +95,20 @@ function CollapsibleSection({
   if (options.length === 0) return null;
 
   const overrides = countOverrides(values, all);
-  const summary = t("{count} options{changed}", { count: options.length, changed: overrides > 0 ? t(" · {count} changed", { count: overrides }) : "" });
+  const summary =
+    lang() === "zh"
+      ? t("{count} options{changed}", { count: options.length, changed: overrides > 0 ? t(" · {count} changed", { count: overrides }) : "" })
+      : lang() === "pl"
+      ? `${options.length} ${plural(options.length, "opcja", "opcje", "opcji")}` +
+        (overrides > 0 ? ` · ${overrides} ${plural(overrides, "zmieniona", "zmienione", "zmienionych")}` : "")
+      : `${options.length} option${options.length === 1 ? "" : "s"}` +
+        (overrides > 0 ? ` · ${overrides} changed` : "");
 
   return (
-    <PanelSection title={t(sectionTitle(section))}>
+    <PanelSection title={sectionTitle(section)}>
       <PanelSectionRow>
         <ButtonItem layout="below" onClick={() => setOpen((value) => !value)}>
-          {open ? t("Hide {summary}", { summary }) : t("Show {summary}", { summary })}
+          {open ? t("Hide {0}", [summary]) : t("Show {0}", [summary])}
         </ButtonItem>
       </PanelSectionRow>
       {open ? (

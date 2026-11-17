@@ -70,7 +70,8 @@ function LaunchOptionsPrompt({
       onCancel={() => onDecide(false, rememberIt)}
     >
       <div style={{ fontSize: "14px", lineHeight: 1.5 }}>
-        {t("Unless this override is set, Proton loads its own {filename} and OptiScaler never gets to run:", { filename })}
+        {t("Proton loads its own")} <Mono>{filename}</Mono>{t(" unless this override is set, and")}
+        {t(" OptiScaler never gets to run:")}
         <div style={{ margin: "8px 0" }}>
           <Mono>{launchOption}</Mono>
         </div>
@@ -145,7 +146,7 @@ export function InstallPanel({ detail, status, appid, live, onChanged }: Props) 
       if (result.ok) {
         toaster.toast({
           title: t("OptiScaler installed"),
-          body: t("{filename} in {folder}", { filename, folder: target.split("/").slice(-2).join("/") }),
+          body: t("{0} in {1}", [filename, target.split("/").slice(-2).join("/")]),
         });
         await setGameTarget(detail.path, target);
         // Before anything of ours reaches Steam: what the game was launched
@@ -226,7 +227,7 @@ export function InstallPanel({ detail, status, appid, live, onChanged }: Props) 
                 label={t("Recommended file")}
                 value={<Mono>{recommendation.filename}</Mono>}
               />
-              <KeyValue label={t("Source")} value={t(recommendation.filename_source)} />
+              <KeyValue label={t("Source")} value={recommendation.filename_source} />
               {recommendation.alternatives.length > 0 ? (
                 <KeyValue
                   label={t("Also reported")}
@@ -253,12 +254,14 @@ export function InstallPanel({ detail, status, appid, live, onChanged }: Props) 
             </div>
           ) : recommendation && !recommendation.list_available ? (
             <Notice tone="error" title={t("Could not load the compatibility list")}>
-              {recommendation.list_meta?.error ?? t("The wiki could not be reached.")} {t("Check the network and use “Refresh from wiki”.")}
+              {recommendation.list_meta?.error ?? t("The wiki could not be reached.")}{t(" Check the")}
+              {t("network and use “Refresh from wiki”.")}
             </Notice>
           ) : (
             <Notice tone="warn" title={t("No entry matched automatically")}>
               {t("Searched")} {(recommendation?.searched ?? []).map((n) => `“${n}”`).join(t(" and "))}{" "}
-              {t("against")} {recommendation?.entry_count ?? 0} {t("entries. Pick the game by hand below — OptiScaler still works with most DLSS/FSR2+/XeSS games, and")} <Mono>dxgi.dll</Mono>{" "}
+              {t("against {0} entries. Pick the game by hand below —", [recommendation?.entry_count ?? 0])}
+              {t("OptiScaler still works with most DLSS/FSR2+/XeSS games, and")} <Mono>dxgi.dll</Mono>{" "}
               {t("is the usual choice.")}
             </Notice>
           )}
@@ -302,12 +305,13 @@ export function InstallPanel({ detail, status, appid, live, onChanged }: Props) 
               {detail.install.backed_up.length > 0 ? (
                 <KeyValue
                   label={t("Files set aside")}
-                  value={t("{count} in {folder}/", { count: detail.install.backed_up.length, folder: detail.install.backup_dir.split("/").pop() ?? "" })}
+                  value={t("{0} in {1}/", [detail.install.backed_up.length, detail.install.backup_dir.split("/").pop()])}
                 />
               ) : null}
               {detail.install.extra_proxies.length > 0 ? (
                 <Notice tone="warn" title={t("Duplicate OptiScaler copies")}>
-                  {t("Also found")} {detail.install.extra_proxies.join(", ")} {t("in this folder. Loading OptiScaler twice can crash the game — reinstall to clean them up.")}
+                  {t("Also found {0} in this folder. Loading", [detail.install.extra_proxies.join(", ")])}{t(" ")}
+                  {t("OptiScaler twice can crash the game — reinstall to clean them up.")}
                 </Notice>
               ) : null}
             </div>
@@ -323,9 +327,10 @@ export function InstallPanel({ detail, status, appid, live, onChanged }: Props) 
               bottomSeparator="standard"
               rgOptions={detail.candidates.map((candidate) => ({
                 data: candidate.path,
-                label: `${candidate.relative === "." ? t("game root") : candidate.relative} (${
-                  candidate.executables[0] ?? t("no exe")
-                })`,
+                label: t("{0} ({1})", [
+                  candidate.relative === "." ? t("game root") : candidate.relative,
+                  candidate.executables[0] ?? t("no exe"),
+                ]),
               }))}
               selectedOption={target}
               onChange={(selected) => setTarget(String(selected.data))}
@@ -343,7 +348,7 @@ export function InstallPanel({ detail, status, appid, live, onChanged }: Props) 
               data: name,
               label:
                 recommendation?.matched && name === recommendation.filename
-                  ? t("{name} — recommended", { name })
+                  ? t("{0} — recommended", [name])
                   : name,
             }))}
             selectedOption={filename}
@@ -354,7 +359,9 @@ export function InstallPanel({ detail, status, appid, live, onChanged }: Props) 
         {detail.ini_info?.legacy ? (
           <PanelSectionRow>
             <Notice tone="warn" title={t("Existing config looks out of date")}>
-              {t("The OptiScaler.ini already here still uses the old")} <Mono>FGType</Mono> {t("key, so it was written by an older tool. Install with a fresh config unless you know you want to keep it.")}
+              {t("The OptiScaler.ini already here still uses the old")} <Mono>FGType</Mono>{t(" key, so it")}{t(" ")}
+              {t("was written by an older tool. Install with a fresh config unless you know you")}{t(" ")}
+              {t("want to keep it.")}
             </Notice>
           </PanelSectionRow>
         ) : null}
@@ -364,7 +371,9 @@ export function InstallPanel({ detail, status, appid, live, onChanged }: Props) 
             <ToggleField
               label={t("Also install OptiPatcher")}
               description={
-                t("Patches supported games so OptiScaler sees their DLSS and DLSS-FG inputs without spoofing the GPU. Red Dead Redemption 2 is one of the games that needs it. Harmless on games it has no patterns for.")
+                t("Patches supported games so OptiScaler sees their DLSS and DLSS-FG inputs ") +
+                t("without spoofing the GPU. Red Dead Redemption 2 is one of the games that ") +
+                t("needs it. Harmless on games it has no patterns for.")
               }
               checked={optipatcher}
               disabled={busy}
@@ -390,7 +399,9 @@ export function InstallPanel({ detail, status, appid, live, onChanged }: Props) 
         {!detail.install.installed ? (
           <PanelSectionRow>
             <Notice tone="info" title={t("Nothing gets lost")}>
-              {t("Any file OptiScaler would overwrite — including DLLs the game ships itself — is moved into")} <Mono>decky_optiscaler_backup_files/</Mono> {t("and put back when you uninstall.")}
+              {t("Any file OptiScaler would overwrite — including DLLs the game ships itself — is")}{t(" ")}
+              {t("moved into")} <Mono>decky_optiscaler_backup_files/</Mono>{t(" and put back when you")}
+              {t(" uninstall.")}
             </Notice>
           </PanelSectionRow>
         ) : null}
@@ -409,9 +420,9 @@ export function InstallPanel({ detail, status, appid, live, onChanged }: Props) 
               ? t("Working…")
               : detail.install.installed
                 ? detail.install.filename === filename
-                  ? t("Reinstall as {filename}", { filename })
-                  : t("Switch to {filename}", { filename })
-                : t("Install as {filename}", { filename })}
+                  ? t("Reinstall as {0}", [filename])
+                  : t("Switch to {0}", [filename])
+                : t("Install as {0}", [filename])}
           </ButtonItem>
         </PanelSectionRow>
 
@@ -438,10 +449,10 @@ export function InstallPanel({ detail, status, appid, live, onChanged }: Props) 
         <PanelSectionRow>
           <Notice tone={needsNoOverride ? "info" : "warn"}>
             {needsNoOverride ? (
-              <>{t("An")} <Mono>.asi</Mono> {t("build is loaded by an ASI loader and needs no override.")}</>
+              <>{t("An ")}<Mono>{t(".asi")}</Mono>{t(" build is loaded by an ASI loader and needs no override.")}</>
             ) : (
               <>
-                {t("Proton will load its own")} <Mono>{filename}</Mono> {t("unless you add this override:")}
+                {t("Proton will load its own")} <Mono>{filename}</Mono>{t(" unless you add this override:")}
                 <div style={{ marginTop: "6px" }}>
                   <Mono>{launchOption}</Mono>
                 </div>
@@ -470,7 +481,7 @@ export function InstallPanel({ detail, status, appid, live, onChanged }: Props) 
                 }
               />
               {/* What removing OptiScaler would be able to put back. Absent on
-                  installs made before this was recorded, and on games where no
+                  {t("installs made before this was recorded, and on games where no")}
                   source could read the field at the time. */}
               <KeyValue
                 label={t("Before the install")}
@@ -497,7 +508,8 @@ export function InstallPanel({ detail, status, appid, live, onChanged }: Props) 
         {!appid ? (
           <PanelSectionRow>
             <Focusable style={{ fontSize: "12px", opacity: 0.7, padding: "4px 0" }}>
-              {t("This game came from a custom folder, so add the override yourself in whichever launcher starts it.")}
+              {t("This game came from a custom folder, so add the override yourself in whichever")}{t(" ")}
+              {t("launcher starts it.")}
             </Focusable>
           </PanelSectionRow>
         ) : null}

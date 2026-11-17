@@ -16,7 +16,7 @@ import {
 } from "../prefs";
 import type { PayloadStatus, WikiStatus } from "../types";
 import { Centered, KeyValue, Mono, Notice, Pill } from "./Common";
-import { t } from "../i18n";
+import { lang, plural, t } from "../i18n";
 
 /** How old the list is, in the terms someone would actually ask it in. */
 function describeAge(age: number | null): string {
@@ -92,7 +92,7 @@ export function SettingsTab({ status }: Readonly<{ status: PayloadStatus | null 
       toaster.toast({
         title: result.count > 0 ? t("Compatibility list downloaded") : t("Still could not download it"),
         body: result.count > 0
-          ? t("{count} entries.", { count: result.count })
+                  ? lang() === "zh" ? t("{count} entries.", { count: result.count }) : `${result.count} ${lang() === "pl" ? plural(result.count, "wpis", "wpisy", "wpisów") : result.count === 1 ? "entry" : "entries"}`
           : String(result.meta?.error ?? t("The wiki could not be reached.")),
       });
     } catch (exc) {
@@ -146,8 +146,8 @@ export function SettingsTab({ status }: Readonly<{ status: PayloadStatus | null 
           stored.map((question) => (
             <PanelSectionRow key={question.key}>
               <Field
-                label={t(question.title)}
-                description={t(question.describe(answers[question.key]))}
+                label={question.title}
+                description={question.describe(answers[question.key])}
                 onClick={() => void forgetOne(question.key)}
                 onActivate={() => void forgetOne(question.key)}
                 focusable={!busy}
@@ -173,15 +173,16 @@ export function SettingsTab({ status }: Readonly<{ status: PayloadStatus | null 
             // and a refresh can be failing behind it without anything breaking.
             <Notice
               tone={wiki.error ? "warn" : "success"}
-              title={t("{count} games on the list", { count: wiki.entry_count })}
+              title={lang() === "pl" ? `${wiki.entry_count} ${plural(wiki.entry_count, "gra", "gry", "gier")} na liście` : t("{0} games on the list", [wiki.entry_count])}
             >
               {wiki.source === "bundled"
                 ? t("The copy bundled with the plugin — this Deck has not downloaded one yet.")
-                : t("Downloaded {age}.", { age: describeAge(wiki.age) })}
+                : t("Downloaded {0}.", [describeAge(wiki.age)])}
               {wiki.error ? (
                 <>
                   {" "}
-                  {t("The last refresh did not go through, so this list is what is being used meanwhile.")} <Mono>{wiki.error}</Mono>
+                  {t("The last refresh did not go through, so this list is what is being used")}{t(" ")}
+                  {t("meanwhile.")} <Mono>{wiki.error}</Mono>
                 </>
               ) : wiki.revalidating ? (
                 t(" Checking for a newer one now.")
@@ -194,7 +195,8 @@ export function SettingsTab({ status }: Readonly<{ status: PayloadStatus | null 
             // list will not download, every game reads as "not in the list",
             // and without the actual error there is nothing to act on.
             <Notice tone="error" title={t("The compatibility list could not be downloaded")}>
-              {t("Automatic setup needs this list, so without it every game looks as though it has no wiki entry.")} {wiki.error ? <Mono>{wiki.error}</Mono> : null}
+              {t("Automatic setup needs this list, so without it every game looks as though it has")}
+              {t(" no wiki entry.")} {wiki.error ? <Mono>{wiki.error}</Mono> : null}
             </Notice>
           )}
         </PanelSectionRow>
@@ -212,7 +214,7 @@ export function SettingsTab({ status }: Readonly<{ status: PayloadStatus | null 
             <Field bottomSeparator="none" focusable>
               <div style={{ width: "100%" }}>
                 <KeyValue label={t("Address")} value={<Mono>{wiki.url}</Mono>} />
-                <KeyValue label={t("Certificates")} value={t(wiki.tls ?? "none worked")} />
+                <KeyValue label={t("Certificates")} value={wiki.tls ?? t("none worked")} />
                 <KeyValue
                   label={t("Last tried")}
                   value={
