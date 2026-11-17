@@ -1,63 +1,40 @@
-// Simplified Chinese UI dictionary for decky-optiscaler (Dragonk fork).
-//
-// Conventions:
-//  - key = the ORIGINAL English string, verbatim (missing key => falls back to English)
-//  - {name} is an interpolation placeholder filled by t("...", { name })
-//  - OptiScaler backend names (XeSS / FSR / DLSS / DLSSG / XeFG / OptiFG / FidelityFX),
-//    INI keys, enum data values, file names and command snippets are NEVER translated.
-
+// Simplified Chinese UI dictionary. Keys follow upstream English verbatim.
+// Keep backend names, INI identifiers, enum values, paths and commands unchanged.
+// {0}, {1}, ... use upstream positional arguments; named keys support older callers.
 export const ZH: Record<string, string> = {
-  // ===================== ManagerPage.tsx =====================
   "Bundled release is missing": "内置发布包缺失",
   "Could not open this game": "无法打开该游戏",
   "Extracting OptiScaler needs one of": "解压 OptiScaler 需要以下工具之一",
   "No archive tool found": "未找到解压工具",
   "OptiScaler payload": "OptiScaler 载荷",
-  "The plugin was installed without its OptiScaler archive. Reinstall the plugin.":
-    "插件安装时缺少 OptiScaler 压缩包。请重新安装插件。",
-
-  // ===================== QuickPanel.tsx =====================
+  "The plugin was installed without its OptiScaler archive. Reinstall the plugin.": "插件安装时缺少 OptiScaler 压缩包。请重新安装插件。",
   "All settings & logs": "全部设置与日志",
   "Libraries & all settings": "游戏库与全部设置",
   "Manage games": "管理游戏",
   "Restart game to apply": "重启游戏以生效",
   "Set up OptiScaler": "配置 OptiScaler",
-
-  // ===================== NowPlaying.tsx =====================
   "All settings & monitoring": "全部设置与监控",
   "Browse games": "浏览游戏",
   "FidelityFX": "FidelityFX",
   "Nothing running": "未运行任何游戏",
-
-  // ===================== GamesList.tsx =====================
   "Could not read your libraries": "无法读取你的游戏库",
   "Games": "游戏",
   "played {days} days ago": "{days} 天前玩过",
   "played {months} months ago": "{months} 个月前玩过",
-
-  // ===================== GameDetail.tsx =====================
   "Back": "返回",
   "Back to guided setup": "返回引导式配置",
   "Could not read that game folder.": "无法读取该游戏文件夹。",
   "Every OptiScaler option": "全部 OptiScaler 选项",
-  "Frame Gen, Upscaling, HUD Fix, Image, Compatibility, Overlay.":
-    "帧生成、超分、HUD 修复、画面、兼容性、覆盖层。",
+  "Frame Gen, Upscaling, HUD Fix, Image, Compatibility, Overlay.": "帧生成、超分、HUD 修复、画面、兼容性、覆盖层。",
   "Restart now": "立即重启",
-  "Saved. OptiScaler reads its config at launch, so restart the game to apply.":
-    "已保存。OptiScaler 在启动时读取配置，请重启游戏以生效。",
+  "Saved. OptiScaler reads its config at launch, so restart the game to apply.": "已保存。OptiScaler 在启动时读取配置，请重启游戏以生效。",
   "Setup": "配置",
-
-  // ===================== LibraryBrowser.tsx =====================
   "Add a games folder": "添加游戏文件夹",
   "Custom Folders": "自定义文件夹",
-  "Each subfolder of the folder you pick is treated as one game.":
-    "你所选文件夹下的每个子文件夹会被视为一款游戏。",
+  "Each subfolder of the folder you pick is treated as one game.": "你所选文件夹下的每个子文件夹会被视为一款游戏。",
   "Game Libraries": "游戏库",
-  "No Steam library folders were detected. Add a folder manually below.":
-    "未检测到 Steam 游戏库文件夹。请在下方手动添加。",
+  "No Steam library folders were detected. Add a folder manually below.": "未检测到 Steam 游戏库文件夹。请在下方手动添加。",
   "No libraries found": "未找到游戏库",
-
-  // ===================== MonitorTab.tsx =====================
   "Clear log file": "清空日志文件",
   "Configured (next launch)": "已配置（下次启动生效）",
   "Detected at Runtime": "运行时检测到",
@@ -69,8 +46,7 @@ export const ZH: Record<string, string> = {
   "Log Health": "日志状态",
   "Log updated": "日志更新时间",
   "Monitoring": "监控",
-  "Monitoring reads OptiScaler.log. Turning this on takes effect at the next game launch.":
-    "监控功能会读取 OptiScaler.log。开启后将在下次启动游戏时生效。",
+  "Monitoring reads OptiScaler.log. Turning this on takes effect at the next game launch.": "监控功能会读取 OptiScaler.log。开启后将在下次启动游戏时生效。",
   "No log yet": "暂无日志",
   "Nothing logged.": "日志中没有内容。",
   "Recent Log": "最近日志",
@@ -79,8 +55,6 @@ export const ZH: Record<string, string> = {
   "What the log is telling you": "日志说明了什么",
   "Wine/Proton": "Wine/Proton",
   "Write OptiScaler log": "写入 OptiScaler 日志",
-
-  // ===================== SettingsTab.tsx =====================
   "About": "关于",
   "Address": "地址",
   "Bundled OptiScaler": "内置 OptiScaler",
@@ -97,29 +71,18 @@ export const ZH: Record<string, string> = {
   "{count} entries.": "{count} 条记录。",
   "{count} games on the list": "列表中共有 {count} 款游戏",
   "Downloaded {age}.": "已下载，{age}。",
-
-  // ===================== TabStrip.tsx =====================
   "Show {title}": "显示 {title}",
-
-  // ===================== WikiSearch.tsx =====================
   "{count} entries": "{count} 条记录",
   "No entries matched that text.": "没有匹配该文本的记录。",
   "Pinned to": "已固定到",
   "Search the compatibility list": "搜索兼容列表",
-
-  // ===================== ConfigTab.tsx =====================
   "Hide {summary}": "隐藏 {summary}",
   "Show {summary}": "显示 {summary}",
   "Main Settings": "主要设置",
   "Reset this section to auto": "将本节重置为自动",
-
-  // ===================== OptionControl.tsx =====================
   "Auto ({value})": "自动（{value}）",
   "Auto — OptiScaler uses {value}.": "自动 — OptiScaler 将使用 {value}。",
-
-  // ===================== Fsr4Panel.tsx =====================
-  "Close the game first. Keeps your upscaler and frame generation settings.":
-    "请先关闭游戏。将保留你的超分器和帧生成设置。",
+  "Close the game first. Keeps your upscaler and frame generation settings.": "请先关闭游戏。将保留你的超分器和帧生成设置。",
   "FSR 4 available from it": "可由此获取 FSR 4",
   "FSR 4 is present": "FSR 4 已就位",
   "Installed Files & FSR 4": "已安装文件与 FSR 4",
@@ -131,8 +94,6 @@ export const ZH: Record<string, string> = {
   "Some files did not install cleanly": "部分文件未能正常安装",
   "This device": "此设备",
   "Upscaler build": "超分器版本",
-
-  // ===================== BasicPanel.tsx =====================
   "Automatic": "自动",
   "FFX FG version": "FidelityFX 帧生成版本",
   "FSR 4 Lite for the next launch": "下次启动启用 FSR 4 Lite",
@@ -151,14 +112,10 @@ export const ZH: Record<string, string> = {
   "Override upscaler with": "超分器覆盖为",
   "Restart the game to apply": "重启游戏以生效",
   "Settings mode": "设置模式",
-  "The frame generation method is chosen when the game starts.":
-    "帧生成方式在游戏启动时选定。",
+  "The frame generation method is chosen when the game starts.": "帧生成方式在游戏启动时选定。",
   "Upscaler": "超分器",
   "Watermarks": "水印",
-
-  // ===================== LivePanel.tsx =====================
-  "Add it below to change frame generation and the upscaler without restarting.":
-    "在下方添加后，无需重启即可更改帧生成和超分器。",
+  "Add it below to change frame generation and the upscaler without restarting.": "在下方添加后，无需重启即可更改帧生成和超分器。",
   "Add live control": "添加实时控制",
   "Connected to the running game": "已连接到运行中的游戏",
   "In-game plugin": "游戏内插件",
@@ -167,8 +124,7 @@ export const ZH: Record<string, string> = {
   "Live in-game control": "游戏内实时控制",
   "LoadAsiPlugins": "LoadAsiPlugins",
   "Loaded, but could not attach": "已加载，但无法挂载",
-  "No OptiScaler files in the game folder either -- install first.":
-    "游戏文件夹中也没有 OptiScaler 文件 —— 请先安装。",
+  "No OptiScaler files in the game folder either -- install first.": "游戏文件夹中也没有 OptiScaler 文件 —— 请先安装。",
   "Not included in this build": "此版本未包含",
   "Not installed for this game": "未为该游戏安装",
   "OptiScaler did not load it": "OptiScaler 未加载它",
@@ -181,19 +137,11 @@ export const ZH: Record<string, string> = {
   "The in-game plugin is writing to": "游戏内插件正在写入",
   "This game runs a different OptiScaler build": "该游戏运行的是另一个 OptiScaler 版本",
   "Xodus launch views": "Xodus 启动视图",
-
-  // ===================== LiveStats.tsx =====================
   "In-game now": "游戏内实时",
   "Switching to": "切换到",
   "base fps": "基础帧率",
   "frame gen": "帧生成",
   "with fg": "含帧生成",
-
-  // ===================== DetailHeader.tsx =====================
-  // (Games is already declared in GamesList; OptiPatcher is in InstallPanel)
-
-
-  // ===================== InstallPanel.tsx =====================
   "Also install OptiPatcher": "同时安装 OptiPatcher",
   "Also reported": "另有报告",
   "Before the install": "安装之前",
@@ -216,12 +164,9 @@ export const ZH: Record<string, string> = {
   "Notes": "备注",
   "Nothing gets lost": "不会丢失任何内容",
   "OptiPatcher": "OptiPatcher",
-  "OptiScaler is installed under this name so the game loads it.":
-    "OptiScaler 以该名称安装，以便游戏加载它。",
-  "OptiScaler must sit next to the executable that renders the game.":
-    "OptiScaler 必须与渲染游戏的可执行文件放在一起。",
-  "Preserve settings from a previous install instead of writing a fresh config.":
-    "保留上次安装的设置，而不是重写一份全新配置。",
+  "OptiScaler is installed under this name so the game loads it.": "OptiScaler 以该名称安装，以便游戏加载它。",
+  "OptiScaler must sit next to the executable that renders the game.": "OptiScaler 必须与渲染游戏的可执行文件放在一起。",
+  "Preserve settings from a previous install instead of writing a fresh config.": "保留上次安装的设置，而不是重写一份全新配置。",
   "Proton loads its own": "Proton 会加载它自己的",
   "Proton will load its own": "Proton 将加载它自己的",
   "Recommended file": "推荐文件",
@@ -237,8 +182,6 @@ export const ZH: Record<string, string> = {
   "Upscaler inputs": "超分器输入",
   "Version": "版本",
   "{name} — recommended": "{name} — 推荐",
-
-  // ===================== SetupChecklist.tsx =====================
   "Add": "添加",
   "Install OptiScaler as": "将 OptiScaler 安装为",
   "Logs": "日志",
@@ -254,20 +197,13 @@ export const ZH: Record<string, string> = {
   "REFramework is missing": "缺少 REFramework",
   "{name} is set up": "{name} 已配置完成",
   "Installed as {filename}.": "已安装为 {filename}。",
-  "Into {target}, next to the executable that renders the game.":
-    "安装到 {target}，与渲染游戏的可执行文件放在一起。",
+  "Into {target}, next to the executable that renders the game.": "安装到 {target}，与渲染游戏的可执行文件放在一起。",
   "Live control connected. {summary}": "实时控制已连接。{summary}",
-
-  // ===================== RemovePrompt.tsx =====================
-  "Its files and settings are removed from {game}'s folder.":
-    "其文件和设置将从 {game} 的文件夹中移除。",
+  "Its files and settings are removed from {game}'s folder.": "其文件和设置将从 {game} 的文件夹中移除。",
   "Later removals do this without asking.": "之后移除时将不再询问。",
-  "Steam has no launch options for this game to put back.":
-    "Steam 中没有该游戏的启动选项可恢复。",
+  "Steam has no launch options for this game to put back.": "Steam 中没有该游戏的启动选项可恢复。",
   "Steam launch options": "Steam 启动选项",
   "WINEDLLOVERRIDES": "WINEDLLOVERRIDES",
-
-  // Additional UI text and interpolation templates.
   "Could not switch the upscaler": "无法切换超分器",
   "Choose which frame generator to use.": "选择要使用的帧生成器。",
   "The wiki recommends": "wiki 建议",
@@ -760,4 +696,143 @@ export const ZH: Record<string, string> = {
   "wiki entry, “Notes”": "wiki 条目：备注",
   "wiki entry, “FG Inputs”": "wiki 条目：帧生成输入",
   "in Basic settings. This enables the bundled INT8 Lite model.": "，即可启用内置 INT8 Lite 模型。",
+  "Auto — OptiScaler uses {0}.": "自动 — OptiScaler 将使用 {0}。",
+  "Live control connected. {0}": "实时控制已连接。{0}",
+  "Without {0} Proton loads its own {1}.": "未设置 {0} 时，Proton 会加载自己的 {1}。",
+  "Steam keeps passing: {0}": "Steam 将继续传递：{0}",
+  "Leaves: {0}": "保留：{0}",
+  "OptiScaler would not accept {0}": "OptiScaler 未接受以下设置：{0}",
+  "App {0}": "应用 {0}",
+  "XeSS FG (game's own)": "XeSS FG (game's own)",
+  "FSR3-FG via Nukem's": "FSR3-FG via Nukem's",
+  "DLSSG via Streamline": "DLSSG via Streamline",
+  "Set from “{0}” on the OptiScaler wiki. You choose frame generation and how it runs, the multiplier and the upscaler; everything else follows the entry.": "根据 OptiScaler wiki 的“{0}”条目设置。帧生成及其运行方式、帧数倍率和超分器由你选择，其余设置跟随该条目。",
+  " beyond frame generation through {0} → {1}": "，仅需通过 {0} → {1} 进行帧生成",
+  "rendered": "渲染",
+  "Generator {0} (not offered here)": "生成器 {0}（此处不可用）",
+  "Saved. This game's frame generator cannot be rebuilt from here, so it changes": "已保存。无法在此重建该游戏的帧生成器，设置将在",
+  "when the game restarts.": "重启游戏后生效。",
+  "Version {0} (not offered here)": "版本 {0}（此处不可用）",
+  "Saved. The game has not started upscaling yet, so the version changes as soon": "已保存。游戏尚未开始超分，版本会在其",
+  " as it does.": "开始后立即切换。",
+  "INT8 Lite comes from the bundled Vulkan driver DLL (amdvkffx64), so there is": "INT8 Lite 来自内置的 Vulkan 驱动 DLL（amdvkffx64），因此",
+  "nothing to download. Check the game's watermark for FSR4; plain FSR3 means the": "无需下载。请检查游戏水印是否为 FSR4；如果只显示 FSR3，说明",
+  "driver fell back. Frame generation is configured separately.": "驱动已回退。帧生成需要单独配置。",
+  "Uses OptiScaler's FidelityFX backend with its own GPU detection. OptiScaler only": "使用 OptiScaler 的 FidelityFX 后端及其 GPU 检测。OptiScaler 仅会",
+  "picks FSR 4 by itself on RDNA 3 and RDNA 4, which is why choosing it here also": "在 RDNA 3 和 RDNA 4 上自动选择 FSR 4，因此在此选择时也会",
+  "sets the FSR backend explicitly.": "显式设置 FSR 后端。",
+  "Hide {0}": "隐藏 {0}",
+  "Show {0}": "显示 {0}",
+  " in Basic settings.": "（在基础设置中）。",
+  " instead of": "，以替代",
+  "the bundled SDK. Only needed if you want a specific driver build — found these": "内置 SDK。仅在需要特定驱动版本时使用；已找到以下文件",
+  " on this device:": "（位于此设备）：",
+  "This installs the community RDNA2 fix and enables INT8 upscaling.": "这将安装社区 RDNA2 修复版并启用 INT8 超分。",
+  "Show next {0} of {1} more": "再显示 {0} 款（剩余 {1} 款）",
+  "Back to the first {0}": "返回前 {0} 款",
+  "played {0} days ago": "{0} 天前玩过",
+  "played {0} months ago": "{0} 个月前玩过",
+  " unless this override is set, and": "，除非设置此覆盖；此时",
+  " OptiScaler never gets to run:": " OptiScaler 将无法运行：",
+  "{0} in {1}": "{1} 中的 {0}",
+  " Check the": " 请检查",
+  "network and use “Refresh from wiki”.": "网络并使用“从 wiki 刷新”。",
+  "against {0} entries. Pick the game by hand below —": "（共 {0} 条）。请在下方手动选择游戏；",
+  "OptiScaler still works with most DLSS/FSR2+/XeSS games, and": "OptiScaler 仍可用于大多数 DLSS/FSR2+/XeSS 游戏，并且",
+  "{0} in {1}/": "{0} 个文件，位于 {1}/",
+  "Also found {0} in this folder. Loading": "此文件夹中还发现 {0}。重复加载",
+  "OptiScaler twice can crash the game — reinstall to clean them up.": "OptiScaler 可能导致游戏崩溃；请重新安装以清理重复文件。",
+  "{0} — recommended": "{0} — 推荐",
+  " key, so it": " 键，说明它",
+  "was written by an older tool. Install with a fresh config unless you know you": "由旧版工具生成。请使用全新配置安装，除非确定",
+  "want to keep it.": "需要保留现有配置。",
+  "Any file OptiScaler would overwrite — including DLLs the game ships itself — is": "OptiScaler 将覆盖的所有文件（包括游戏自带的 DLL）都会",
+  "moved into": "移至",
+  " and put back when you": "，并在你",
+  " uninstall.": "卸载时恢复。",
+  "Reinstall as {0}": "重新安装为 {0}",
+  "Switch to {0}": "切换为 {0}",
+  "Install as {0}": "安装为 {0}",
+  "An ": "此",
+  " build is loaded by an ASI loader and needs no override.": "版本由 ASI 加载器加载，无需覆盖参数。",
+  " unless you add this override:": "，除非添加以下覆盖参数：",
+  "This game came from a custom folder, so add the override yourself in whichever": "此游戏来自自定义文件夹，请手动添加覆盖参数，位置是",
+  "launcher starts it.": "启动该游戏的启动器。",
+  "{0} present · {1} fg · {2} counted": "呈现间隔 {0} · 帧生成间隔 {1} · 计数帧率 {2}",
+  "No chain views found. A view exists only while its game is running; ": "未找到链式视图。视图仅在对应游戏运行时存在；",
+  "with none, the game starts straight from its own folder and a": "没有视图时，游戏直接从自己的文件夹启动，而",
+  "dxgi.dll installed there loads from it.": "安装在该文件夹内的 dxgi.dll 会直接加载。",
+  "This copy of the plugin was packaged without the live-control module, so every setting": "此插件包未包含实时控制模块，因此所有设置",
+  "needs a game restart.": "都需要重启游戏后生效。",
+  " is off in OptiScaler.ini, and it defaults to off — so the plugin": " 在 OptiScaler.ini 中处于关闭状态，且默认关闭，因此插件",
+  "is installed but never loaded. Use": "虽已安装却不会加载。请使用",
+  " below to switch it on.": "将其开启。",
+  "OptiScaler searched its plugins folder this run and did not load the module. Check that": "OptiScaler 本次搜索了插件文件夹，但没有加载该模块。请确认",
+  "it is still in": "它仍位于",
+  " next to OptiScaler.": "中，并与 OptiScaler 放在一起。",
+  " immediately.": "立即生效。",
+  " This usually": " 这通常",
+  "means the game is running a different OptiScaler build than the one bundled here.": "说明游戏运行的 OptiScaler 与此处内置版本不同。",
+  "Everything still works through a restart.": "所有设置仍可在重启游戏后生效。",
+  " Last state: {0}.": " 上次状态：{0}。",
+  ", which is not this": "，它并非此",
+  "game's OptiScaler folder. Reinstall live control below.": "游戏的 OptiScaler 文件夹。请在下方重新安装实时控制。",
+  "This game has an older build of the live-control plugin than the one shipped here.": "此游戏的实时控制插件版本早于此处内置版本。",
+  "It still works, but anything added since is missing — including the rendered frame": "它仍可使用，但缺少后续新增功能，包括渲染帧率",
+  "rate and the FSR version list.": "和 FSR 版本列表。",
+  "OptiScaler loaded the in-game plugin, but it could not attach{0}": "OptiScaler 已加载游戏内插件，但无法连接{0}",
+  ", none of which are on": "，这些工具均未安装在",
+  " this system.": "此系统上。",
+  "Start a game and its frame generation, upscaler and frame rate appear here. Until": "启动游戏后，此处会显示帧生成、超分器和帧率。",
+  "then, pick a game to set up.": "现在可以先选择一款游戏进行配置。",
+  "The {0} {1} it set aside in {2} are put back, and its settings are removed.": "将恢复在 {2} 中备份的 {0} {1}，并移除设置。",
+  "Its files and settings are removed from {0}'s folder.": "其文件和设置将从 {0} 的文件夹中移除。",
+  " goes with them.": "也会一并移除。",
+  "Settings on the main page.": "主页面的设置中修改。",
+  ". This is the answer you asked to be remembered — change it under ": "。这是你要求记住的选择，可在",
+  "{0} games on the list": "列表中共有 {0} 款游戏",
+  "Downloaded {0}.": "已下载，{0}。",
+  "The last refresh did not go through, so this list is what is being used": "上次刷新未成功，当前继续使用此列表",
+  "meanwhile.": "。",
+  "Automatic setup needs this list, so without it every game looks as though it has": "自动配置需要此列表，缺少它时每款游戏都会显示为",
+  " no wiki entry.": "无 wiki 条目。",
+  " is the usual choice — or find this game in the wiki list": "通常是合适的选择；也可以在 wiki 列表中",
+  " yourself.": "自行查找此游戏。",
+  "This is not the same as your game being missing from it — nothing could be checked at": "这并不代表列表中没有你的游戏，而是完全无法进行",
+  " all.": "检查。",
+  "Check the Deck's network connection, then try again. Setting the game up by hand works": "请检查 Steam Deck 的网络连接后重试。仍可手动配置游戏，",
+  "either way.": "不受此问题影响。",
+  "frame generation through {0} → {1}": "通过 {0} → {1} 进行帧生成",
+  "Downloads {0} and puts {1} next to the executable.": "下载{0}，并将 {1} 放在可执行文件旁。",
+  "{0} — get {1} from {2}, and put {3} next to the executable yourself.": "{0}。请从 {2} 获取{1}，并自行将 {3} 放在可执行文件旁。",
+  " has to be next to the executable before OptiScaler": " 必须放在可执行文件旁，OptiScaler",
+  "can do anything in this game, and it is on Nexus Mods behind a login, so nothing": "才能在此游戏中生效。该文件位于需要登录的 Nexus Mods，因此",
+  " here can fetch it. Get": "无法在此下载。请获取",
+  " in the game folder. Until then the panel will": "（放入游戏文件夹）。在此之前，面板虽然仍能",
+  "connect and report normally while nothing on screen changes.": "正常连接并报告状态，但画面不会发生变化。",
+  " is there": "已存在",
+  " yourself": "（需自行操作）",
+  "From {0}. Nothing else to do for this step.": "来自 {0}。此步骤无需其他操作。",
+  "This game also needs {0}, which is on Nexus Mods behind a login — nothing here can download it. Put {1} next to the executable: {2}": "此游戏还需要 {0}，需登录 Nexus Mods 才能下载，无法在此获取。请将 {1} 放在可执行文件旁：{2}",
+  " in game, not Insert.": "，而非 Insert。",
+  "{0} is set up": "{0} 已配置完成",
+  "Installed as {0}.": "已安装为 {0}。",
+  "Do all {0}": "执行全部 {0} 步",
+  "four": "4",
+  "Matched “{0}” on the OptiScaler wiki": "已匹配 OptiScaler wiki 中的“{0}”",
+  " — reported {0}": " — 兼容性报告：{0}",
+  "{0} is next to the executable already. The build this entry asks for goes in over it, and yours is set aside.": "可执行文件旁已有 {0}。将替换为此条目要求的版本，现有文件会被备份。",
+  "OptiScaler cannot hook this game without it — the wiki says so under “{0}”. {1}": "缺少此文件时，OptiScaler 无法挂钩此游戏；wiki 的“{0}”中有此说明。{1}",
+  "Into {0}, next to the executable that renders the game.": "安装到 {0}，与渲染游戏的可执行文件放在一起。",
+  "{0} — without it Proton loads its own {1} and its own {2}, and neither mod runs.": "{0} — 未设置时，Proton 会加载自己的 {1} 和 {2}，两个模组都无法运行。",
+  "{0} — without it Proton loads its own {1}.": "{0} — 未设置时，Proton 会加载自己的 {1}。",
+  "This game came from a custom folder rather than Steam, so nothing here can set": "此游戏来自自定义文件夹，无法在此设置",
+  "them. Add": "启动选项。请添加",
+  " in whichever launcher starts it.": "。",
+  "Apply the {0} {1} the entry asks for": "应用条目要求的 {0} {1}",
+  "Nothing gets lost: any file OptiScaler replaces is set aside and put back when you": "文件不会丢失：OptiScaler 替换的文件都会备份，并在你",
+  "remove it.": "卸载时恢复。",
+  "Without it OptiScaler loads and changes nothing on screen — this game's entry says so under “{0}”. {1}": "缺少此文件时，OptiScaler 虽已加载，画面却不会变化；该游戏条目的“{0}”中有此说明。{1}",
+  "{0} — kept up to date.": "{0} — 持续保持更新。",
+  "Removing puts back the {0} {1} it set aside.": "卸载时将恢复备份的 {0} {1}。",
 };
