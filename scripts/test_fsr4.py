@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import logging
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -67,7 +68,10 @@ class BuildFetchTests(unittest.TestCase):
             sha.assert_not_called()
             path.write_bytes(self.dll_bytes)
             self.assertEqual(fsr4build.identify(path)['id'], self.build['id'])
+            previous = path.stat()
             path.write_bytes(b'x' * len(self.dll_bytes))
+            # 显式推进时间戳，避免两次同尺寸写入落在文件系统的同一计时刻度。
+            os.utime(path, ns=(previous.st_atime_ns, previous.st_mtime_ns + 1_000_000_000))
             self.assertFalse(fsr4build.identify(path)['known'])
 
     def test_primary_failure_uses_mirror_and_reuses_verified_cache(self):

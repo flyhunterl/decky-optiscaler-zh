@@ -14,9 +14,11 @@
 
 高级设置中由 `src/config/generatedSchema.ts` 自动生成的选项标签及说明、在线 wiki 正文和游戏日志暂保留原文。
 
-## 当前版本：0.0.29 汉化版
+## 当前版本：0.0.30 汉化版
 
-已同步上游 0.0.29，保留默认简体中文，并兼容上游英文、波兰语翻译机制。内置 OptiScaler 更新到 2026-11-16 nightly，实时控制模块与其配套。
+已同步上游 0.0.30，保留默认简体中文，并兼容上游英文、波兰语翻译机制。内置 OptiScaler 更新到 2026-12-04 nightly（10.0.0-pre1，9e0e8b71），实时控制模块与其配套。
+
+本次修复 Ubisoft、EA、Battle.net、GOG、Heroic 等启动器快捷方式的游戏目录识别，避免将公共目录或系统程序当作安装目标。高级配置由参考 INI 自动生成，共 366 项，继续保留原文。新增的 FSR 4.1.1 Lite Lossy／Exact 构建登记沿用上游实现，当前界面未新增对应选择入口。
 
 从旧版升级后，请退出游戏，在对应游戏页面重新安装 OptiScaler，再执行一次 **“重新安装实时控制”**，然后重新启动游戏；仅替换 Decky 插件不会自动更新已放入游戏文件夹的组件。
 
@@ -50,10 +52,14 @@ configures [OptiScaler](https://github.com/optiscaler/OptiScaler) per game from 
 OptiScaler's settings, with a gamepad. The ones OptiScaler can change on the fly apply to the
 running game; the rest say plainly that they take effect on the next launch.
 
-OptiScaler v10.0.0-pre1 (nightly 2026-11-16) is bundled, together with the FidelityFX SDK
+OptiScaler v10.0.0-pre1 (nightly 2026-12-04) is bundled, together with the FidelityFX SDK
 4.1.2 upscalers it reads (`amd_fidelityfx_upscaler_dx12.dll` and
 `amd_fidelityfx_upscaler_vk.dll`, carrying the FSR 4 and FSR 4 INT8-Lite models), so
 installing works offline and every game gets the same build.
+
+This repository is a fork of Daniel Camilo's
+[decky-optiscaler](https://github.com/danielcamilo1/decky-optiscaler), continued independently
+for the Xbox Ally X.
 
 > **Unofficial.** I am an independent developer with no connection to the OptiScaler project.
 > This plugin is not made, endorsed or supported by them — it bundles their release and drives
@@ -70,9 +76,11 @@ installing works offline and every game gets the same build.
   you override its pick. Shortcuts added by
   [NonSteamLaunchers](https://github.com/moraroy/NonSteamLaunchers) resolve too: their EXE is
   the launcher, not the game, so the plugin follows the launcher's URL argument — Epic, Battle.net,
-  Ubisoft Connect, EA App, Amazon Games, GOG Galaxy — to the game's own folder inside the
-  launcher's Proton prefix, and merges its launch options with the shortcut's instead of
-  replacing them. Xodus Nexus (renamed Nexus Launcher in 0.5) works too: it is a
+  Ubisoft Connect, EA App, Amazon Games, GOG Galaxy, Heroic — to the game's own folder using the
+  store's own records (Epic manifests, Ubisoft's registry installs, EA and Battle.net configs,
+  GOG manifests), and merges its launch options with the shortcut's instead of
+  replacing them. Unknown launch schemes never fall back to `Program Files`.
+  Xodus Nexus (renamed Nexus Launcher in 0.5) works too: it is a
   native Linux AppImage, not a Proton prefix, so its shortcuts name the game by id
   and the plugin reads the launcher's own `launcher-state.json` to find the exact
   folder. Encrypted games run differently: Xodus starts them out of a temporary
@@ -230,20 +238,14 @@ HARNESS=run.tsx node testharness/build-and-run.mjs    # renders the UI headlessl
 HARNESS=all-options.tsx node testharness/build-and-run.mjs
 ```
 
-## Support
-
-This plugin is free and open source, and it will stay that way. If it got a game running better
-on your Deck and you feel like saying thanks, you can buy me a coffee — it is genuinely
-appreciated and it keeps the updates coming ☕
-
-[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/danielcamilo)
-
 ## Credits
 
 This is an unofficial, independently developed plugin. It is not affiliated with, endorsed by or
 supported by the OptiScaler project or any of the projects below; all it does is package and
 drive their work.
 
+- [decky-optiscaler](https://github.com/danielcamilo1/decky-optiscaler) — Daniel Camilo's
+  original plugin this fork builds on.
 - [OptiScaler](https://github.com/optiscaler/OptiScaler) and its wiki contributors.
 - [Decky Framegen](https://github.com/xXJSONDeruloXx/Decky-Framegen) — reference for how
   OptiScaler is deployed into a game folder on Linux.
@@ -252,7 +254,10 @@ drive their work.
 
 ## AI disclosure
 
-This plugin was built with heavy use of AI: Claude Opus 5 was the model mainly used for its development. Every design decision, review and manual testing runs were mine, and everything here has been run on an Xbox Ally X running Bazzite.
+The original plugin was built with heavy use of AI, with Claude Opus 5 as the model mainly
+used for its development. Development of the Dragonk fork also leans on AI, mainly through
+Mistral Vibe (Mistral AI). Design decisions, review and manual testing for that fork are
+the upstream maintainer's, who reports testing on an Xbox Ally X running SteamOS.
 
 
 ## 赞赏汉化维护
