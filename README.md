@@ -14,13 +14,15 @@
 
 高级设置中由 `src/config/generatedSchema.ts` 自动生成的选项标签及说明、在线 wiki 正文和游戏日志暂保留原文。
 
-## 当前版本：0.0.30 汉化版
+## 当前版本：0.0.34 汉化版
 
-已同步上游 0.0.30，保留默认简体中文，并兼容上游英文、波兰语翻译机制。内置 OptiScaler 更新到 2026-12-04 nightly（10.0.0-pre1，9e0e8b71），实时控制模块与其配套。
+已同步上游 0.0.34，保留默认简体中文，并兼容上游英文、波兰语翻译机制。内置 OptiScaler 与实时控制模块配套回退至 2026-11-16 nightly（10.0.0-pre1，1e568bb3），以避开 12 月 4 日核心导致的游戏崩溃；内置 FidelityFX 仍提供 FSR 4.1.2。
 
-本次修复 Ubisoft、EA、Battle.net、GOG、Heroic 等启动器快捷方式的游戏目录识别，避免将公共目录或系统程序当作安装目标。高级配置由参考 INI 自动生成，共 366 项，继续保留原文。新增的 FSR 4.1.1 Lite Lossy／Exact 构建登记沿用上游实现，当前界面未新增对应选择入口。
+本次修复 SD 卡和跨盘路径、启动器识别失败后误选其他游戏目录，以及 EA、Amazon、GOG、Heroic、Nexus 的发现问题。高级配置与回退后的核心一致，共 323 项，继续保留原文。FSR 4.1.1 Lite Lossy／Exact 构建登记沿用上游实现，当前界面未新增对应选择入口。
 
-从旧版升级后，请退出游戏，在对应游戏页面重新安装 OptiScaler，再执行一次 **“重新安装实时控制”**，然后重新启动游戏；仅替换 Decky 插件不会自动更新已放入游戏文件夹的组件。
+**从 0.0.30／0.0.31 升级：先退出游戏，在对应游戏页面重新安装 OptiScaler，普通游戏再执行一次“重新安装实时控制”，然后启动游戏。** 仅替换 Decky 插件不会自动更新已放入游戏文件夹的核心。
+
+**《星球大战：亡命之徒》例外：** 保持覆盖层和实时控制关闭，在游戏内选择 XeSS，由 OptiScaler 输出 FSR 4 Lite；FSR 3.1 可作手动回退。兼容配置会在启动时修复已记录的游戏目录，并在首次应用配置修订后保留后续手动超分选择。本汉化版还限制了独立“添加／重新安装实时控制”入口，避免重新启用该游戏会崩溃的 ASI，并提供中文原因提示。
 
 ## 下载与安装汉化版
 
@@ -52,7 +54,7 @@ configures [OptiScaler](https://github.com/optiscaler/OptiScaler) per game from 
 OptiScaler's settings, with a gamepad. The ones OptiScaler can change on the fly apply to the
 running game; the rest say plainly that they take effect on the next launch.
 
-OptiScaler v10.0.0-pre1 (nightly 2026-12-04) is bundled, together with the FidelityFX SDK
+OptiScaler v10.0.0-pre1 (nightly 2026-11-16) is bundled, together with the FidelityFX SDK
 4.1.2 upscalers it reads (`amd_fidelityfx_upscaler_dx12.dll` and
 `amd_fidelityfx_upscaler_vk.dll`, carrying the FSR 4 and FSR 4 INT8-Lite models), so
 installing works offline and every game gets the same build.
@@ -123,6 +125,14 @@ for the Xbox Ally X.
   in the payload, so there is nothing to download. **FSR 4 Lite — Steam Deck** in Basic settings (re)applies
   them; **FSR 4** is the native-detection choice for RDNA 3/4. See
   [Steam Deck FSR 4](docs/steam-deck-fsr4.md) for verification, rollback, and limitations.
+- **Per-game compatibility profiles where a default hook would crash.** Star Wars Outlaws
+  crashes on OptiScaler's Vulkan overlay (`MenuOverlayVk::CreateSwapchain`) and on the live
+  ASI, so an install next to `Outlaws.exe` turns the overlay and ASI loading off and skips the
+  ASI. It keeps **FSR 4.1.2 INT8 Lite** (`Fsr4GpuSupport=4`, `Fsr4Model=3`,
+  `UpscalerIndex=0`, watermark on) fed by the game's **XeSS** input; spoofing, fakenvapi and
+  the Agility SDK upgrade are off too. FSR 3.1 is a manual fallback if the FSR 4 path faults.
+  The profile is keyed by the executable, not the folder, and its crash-safety keys are
+  re-applied when the plugin starts.
 - **Changes settings while you play.** A small ASI plugin can apply frame generation, the
   FidelityFX FG version, the upscaler and the FSR 4 model immediately from the Quick Access
   panel — next to what the game actually ended up running and, with frame generation on, both

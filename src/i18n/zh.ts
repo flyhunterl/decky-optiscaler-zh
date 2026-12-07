@@ -852,4 +852,6 @@ export const ZH: Record<string, string> = {
   "{0} ({1})": "{0}（{1}）",
   ".asi": ".asi",
   "Auto": "自动",
+  "Could not install live control": "无法安装实时控制",
+  "Live control is disabled for this game to prevent crashes.": "为避免游戏崩溃，此游戏已禁用实时控制。",
 };

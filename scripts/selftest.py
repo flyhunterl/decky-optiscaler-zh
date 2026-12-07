@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT / "py_modules"))
 
 from optiscaler.service import OptiScalerService  # noqa: E402
 from optiscaler import installer  # noqa: E402
+from optiscaler import compat  # noqa: E402
 from optiscaler.inifile import IniFile  # noqa: E402
 from optiscaler.constants import COMPAT_CACHE_TTL, INI_NAME  # noqa: E402
 
@@ -1397,6 +1398,7 @@ def check_launcher_shortcuts():
     root it installs games into.
     """
     import json
+    import sqlite3
     import struct
     import tempfile
     from optiscaler import launchers, steam as steam_mod
@@ -1697,15 +1699,15 @@ def check_launcher_shortcuts():
                          "/bin/sh", f'"{nexus / "shortcuts"}"',
                          f"'{script}' '80454a304a71cb24'")
         found = steam_mod.find_by_appid(home, appid)
-        check("an executable naming a folder that is not there falls back to the install folder",
-              found and found["path"] == str(nexus_broken), found)
+        check("an executable naming a folder that is not there is refused, not guessed",
+              found is None, found)
 
         appid = shortcut(-1234567805, "Nexus Launcher",
                          "/bin/sh", f'"{nexus / "shortcuts"}"',
                          f"'{launch_nexus}'")
         found = steam_mod.find_by_appid(home, appid)
-        check("and the launcher's own shortcut to the root it installs games into",
-              found and found["source"] == "xodus-launcher" and found["path"] == str(nexus_root), found)
+        check("and the launcher's own shortcut resolves to no game, not the shared root",
+              found is None, found)
 
         # Failures refuse the fallback: an unknown id must not quietly point
         # the plugin at /bin, and an empty launcher prefix must not point it
@@ -1739,6 +1741,260 @@ def check_launcher_shortcuts():
                          f'"{nexus / "shortcuts"}"', "")
         check("an unknown id in an imported command line yields nothing rather than the shortcuts folder",
               steam_mod.find_by_appid(home, appid) is None)
+
+        # A game installed on another drive is named by the prefix's own
+        # dosdevices mapping -- Z: is the Unix root -- not by drive_c. Without
+        # this, the registry entry pointed at a path that does not exist and
+        # the shortcut fell through to whichever game happened to be the only
+        # one under Program Files.
+        dosdev = ubi_prefix / "pfx" / "dosdevices"
+        dosdev.mkdir(parents=True, exist_ok=True)
+        try:
+            os.symlink("/", dosdev / "z:")
+        except OSError:
+            pass
+        far_cry = root / "sdcard" / "Far Cry 6"
+        (far_cry / "Binaries" / "Win64").mkdir(parents=True)
+        (far_cry / "Binaries" / "Win64" / "FC6.exe").write_bytes(b"MZ")
+        far_cry_win = "Z:\\" + str(far_cry).lstrip("/").replace("/", "\\")
+        (ubi_prefix / "pfx" / "system.reg").write_text(
+            '[Software\\\\WOW6432Node\\\\Ubisoft\\\\Launcher\\\\Installs\\\\9999] 1770000000\n'
+            '"DisplayName"="Anno 1800"\n'
+            '"InstallDir"="C:\\\\Program Files (x86)\\\\Ubisoft\\\\Ubisoft Game '
+            'Launcher\\\\games\\\\Anno 1800"\n\n'
+            '[Software\\\\WOW6432Node\\\\Ubisoft\\\\Launcher\\\\Installs\\\\1234] 1770000001\n'
+            '"DisplayName"="Star Wars Outlaws"\n'
+            '"InstallDir"="C:\\\\Program Files (x86)\\\\Ubisoft\\\\Ubisoft Game '
+            'Launcher\\\\games\\\\Star Wars Outlaws"\n\n'
+            '[Software\\\\WOW6432Node\\\\Ubisoft\\\\Launcher\\\\Installs\\\\7777] 1770000002\n'
+            '"DisplayName"="Far Cry 6"\n'
+            f'"InstallDir"="{far_cry_win}"\n\n', encoding="utf-8")
+        appid = shortcut(-1234567823, "Far Cry 6",
+                         f'"{ubi_launcher / "upc.exe"}"', f'"{ubi_launcher}"',
+                         f'STEAM_COMPAT_DATA_PATH="{ubi_prefix}/" %command% '
+                         "--uplay://launch/7777/0")
+        found = steam_mod.find_by_appid(home, appid)
+        check("a Ubisoft game on the SD card resolves through the prefix's Z: mapping",
+              found and found["source"] == "ubisoft-registry"
+              and found["path"] == str(far_cry), found)
+        check("and its Unreal Binaries/Win64 folder is the install target",
+              found and steam_mod.find_exe_dirs(found["path"])
+              and steam_mod.find_exe_dirs(found["path"])[0]["path"]
+              == str(far_cry / "Binaries" / "Win64"),
+              steam_mod.find_exe_dirs(found["path"]) if found else None)
+
+        # An id that names no game in this prefix must not resolve to the one
+        # game that does happen to be installed. That installed OptiScaler into
+        # somebody else's game.
+        trap_prefix = compat / "UbisoftTrap"
+        trap_c = trap_prefix / "pfx" / "drive_c"
+        trap_launcher = (trap_c / "Program Files (x86)" / "Ubisoft"
+                         / "Ubisoft Game Launcher")
+        trap_launcher.mkdir(parents=True)
+        (trap_launcher / "upc.exe").write_bytes(b"MZ")
+        trap_game = trap_launcher / "games" / "Game One"
+        trap_game.mkdir(parents=True)
+        (trap_game / "gameone.exe").write_bytes(b"MZ")
+        (trap_prefix / "pfx" / "system.reg").write_text(
+            '[Software\\\\WOW6432Node\\\\Ubisoft\\\\Launcher\\\\Installs\\\\1111] 1770000000\n'
+            '"DisplayName"="Game One"\n'
+            '"InstallDir"="C:\\\\Program Files (x86)\\\\Ubisoft\\\\Ubisoft Game '
+            'Launcher\\\\games\\\\Game One"\n\n'
+            '[Software\\\\WOW6432Node\\\\Ubisoft\\\\Launcher\\\\Installs\\\\5555] 1770000001\n'
+            '"DisplayName"="Game Two"\n'
+            '"InstallDir"="E:\\\\Games\\\\Game Two"\n\n', encoding="utf-8")
+        appid = shortcut(-1234567824, "Game Two",
+                         f'"{trap_launcher / "upc.exe"}"', f'"{trap_launcher}"',
+                         f'STEAM_COMPAT_DATA_PATH="{trap_prefix}/" %command% '
+                         "--uplay://launch/5555/0")
+        check("an id that names no installed game never resolves to another game",
+              steam_mod.find_by_appid(home, appid) is None)
+
+        # Epic installs on the SD card carry a Z: path in the manifest too.
+        epic_sd = root / "sdcard" / "Epic Games" / "Alan Wake"
+        epic_sd.mkdir(parents=True, exist_ok=True)
+        (epic_sd / "AlanWake.exe").write_bytes(b"MZ")
+        epic_sd_win = "Z:\\" + str(epic_sd).lstrip("/").replace("/", "\\")
+        (manifests / "alansd.item").write_text(json.dumps({
+            "AppName": "5d3b08b2aa0840d78d92f16ff9d1ff14",
+            "DisplayName": "Alan Wake SD",
+            "InstallLocation": epic_sd_win,
+        }))
+        appid = shortcut(-1234567825, "Alan Wake SD",
+                         f'"{epic_launcher / "EpicGamesLauncher.exe"}"',
+                         f'"{epic_launcher}"',
+                         f'STEAM_COMPAT_DATA_PATH="{epic_prefix}/" %command% '
+                         "-'com.epicgames.launcher://apps/"
+                         "5d3b08b2aa0840d78d92f16ff9d1ff14?action=launch'")
+        found = steam_mod.find_by_appid(home, appid)
+        check("an Epic manifest on the SD card resolves through the Z: mapping",
+              found and found["source"] == "epic"
+              and found["path"] == str(epic_sd), found)
+
+        # NonSteamLaunchers starts EA App games through EALaunchHelper.exe, not
+        # EADesktop.exe. Without the helper in the launcher list, a shortcut
+        # whose options carry no origin2:// URL installed OptiScaler into the
+        # EA Desktop folder.
+        (ea_launcher / "EALaunchHelper.exe").write_bytes(b"MZ")
+        appid = shortcut(-1234567826, "Battlefield 2042",
+                         f'"{ea_launcher / "EALaunchHelper.exe"}"',
+                         f'"{ea_launcher}"',
+                         f'STEAM_COMPAT_DATA_PATH="{ea_prefix}/" %command%')
+        found = steam_mod.find_by_appid(home, appid)
+        check("EALaunchHelper.exe is recognised as the EA launcher, not a game",
+              found and found["source"] == "ea-registry"
+              and found["path"] == str(ea_game), found)
+        check("and the EA Desktop folder itself is never a render target",
+              all(Path(c["path"]).name.lower() != "ea desktop"
+                  for c in steam_mod.find_exe_dirs(str(ea_c))))
+
+        # Amazon's shortcut names the product ASIN with amazon-games://play/,
+        # and its own SQLite records the install directory -- which may be on
+        # any drive. Product titles are not folder names, so without the
+        # database the shortcut could only guess by name.
+        amazon_prefix = compat / "AmazonGames"
+        amazon_c = amazon_prefix / "pfx" / "drive_c"
+        amazon_launcher = (amazon_c / "users" / "steamuser" / "AppData" / "Local"
+                           / "Amazon Games" / "App")
+        amazon_launcher.mkdir(parents=True)
+        (amazon_launcher / "Amazon Games.exe").write_bytes(b"MZ")
+        amazon_library = amazon_c / "Program Files" / "Amazon Games" / "Library"
+        amazon_a = amazon_library / "Folder A"
+        amazon_a.mkdir(parents=True)
+        (amazon_a / "GameA.exe").write_bytes(b"MZ")
+        external_amazon = root / "sdcard" / "Amazon Games" / "Custom Game"
+        external_amazon.mkdir(parents=True)
+        (external_amazon / "GameB.exe").write_bytes(b"MZ")
+        amazon_dosdev = amazon_prefix / "pfx" / "dosdevices"
+        amazon_dosdev.mkdir(parents=True, exist_ok=True)
+        try:
+            os.symlink(root / "sdcard", amazon_dosdev / "d:")
+        except OSError:
+            pass
+        database = (amazon_c / "users" / "steamuser" / "AppData" / "Local"
+                    / "Amazon Games" / "Data" / "Games" / "Sql"
+                    / "GameInstallInfo.sqlite")
+        database.parent.mkdir(parents=True)
+        connection = sqlite3.connect(database)
+        connection.execute(
+            "CREATE TABLE DbSet (Id TEXT, InstallDirectory TEXT, Installed INTEGER, "
+            "ProductAsin TEXT, ProductTitle TEXT)")
+        connection.executemany("INSERT INTO DbSet VALUES (?, ?, ?, ?, ?)", [
+            ("1", "C:\\Program Files\\Amazon Games\\Library\\Folder A", 1,
+             "amzn1.adg.product.aaaa", "Store Title A"),
+            ("2", "D:\\Amazon Games\\Custom Game", 1,
+             "amzn1.adg.product.bbbb", "Store Title B"),
+        ])
+        connection.commit()
+        connection.close()
+        appid = shortcut(-1234567827, "Store Title A",
+                         f'"{amazon_launcher / "Amazon Games.exe"}"',
+                         f'"{amazon_launcher}"',
+                         f'STEAM_COMPAT_DATA_PATH="{amazon_prefix}/" %command% '
+                         "-'amazon-games://play/amzn1.adg.product.aaaa'")
+        found = steam_mod.find_by_appid(home, appid)
+        check("amazon-games://play/<asin> resolves through Amazon's own database",
+              found and found["source"] == "amazon-sqlite"
+              and found["path"] == str(amazon_a), found)
+        appid = shortcut(-1234567828, "Store Title B",
+                         f'"{amazon_launcher / "Amazon Games.exe"}"',
+                         f'"{amazon_launcher}"',
+                         f'STEAM_COMPAT_DATA_PATH="{amazon_prefix}/" %command% '
+                         "-'amazon-games://play/amzn1.adg.product.bbbb'")
+        found = steam_mod.find_by_appid(home, appid)
+        check("and a game on another drive resolves through its dosdevices entry",
+              found and found["path"] == str(external_amazon), found)
+
+        # GOG Galaxy's NonSteamLaunchers shortcuts do not use a gog:// URL: they
+        # run ``/command=runGame /gameId=<id> /path="C:\\...\\game.exe"``. The
+        # path is exact, so a store title that differs from the folder still
+        # lands on the right executable folder.
+        (gog_game / "bin" / "x64").mkdir(parents=True)
+        (gog_game / "bin" / "x64" / "Cyberpunk2077.exe").write_bytes(b"MZ")
+        appid = shortcut(-1234567829, "Cyberpunk 2077 (store title)",
+                         f'"{gog_launcher / "galaxy.exe"}"', f'"{gog_launcher}"',
+                         f'STEAM_COMPAT_DATA_PATH="{gog_prefix}/" %command% '
+                         "/command=runGame /gameId=1207658924 "
+                         '/path="C:\\GOG Games\\The Witcher 3\\bin\\x64\\Cyberpunk2077.exe"')
+        found = steam_mod.find_by_appid(home, appid)
+        check("a GOG runGame shortcut resolves through the /path it names",
+              found and found["source"] == "gog-launch"
+              and found["path"] == str(gog_game / "bin" / "x64"), found)
+
+        # Heroic's GamesConfig is written once a game is configured. A freshly
+        # installed game only appears in the per-store installed records --
+        # the exact files NonSteamLaunchers reads.
+        heroic_home = root / "heroic-home"
+        heroic_cfg = heroic_home / ".config" / "heroic"
+        legendary_game = heroic_home / "Games" / "Legendary Game"
+        legendary_game.mkdir(parents=True)
+        (legendary_game / "Legendary.exe").write_bytes(b"MZ")
+        (heroic_cfg / "legendaryConfig" / "legendary").mkdir(parents=True)
+        (heroic_cfg / "legendaryConfig" / "legendary" / "installed.json").write_text(
+            json.dumps({"legend123": {
+                "app_name": "legend123", "title": "Legendary Game",
+                "install_path": str(legendary_game), "is_dlc": False}}))
+        (heroic_cfg / "gog_store").mkdir(parents=True)
+        (heroic_cfg / "gog_store" / "installed.json").write_text(json.dumps({
+            "installed": [{"appName": "1207658924",
+                           "install_path": str(gog_game), "is_dlc": False}]}))
+        nile_game = heroic_home / "Games" / "Nile Game"
+        nile_game.mkdir(parents=True)
+        (nile_game / "Nile.exe").write_bytes(b"MZ")
+        (heroic_cfg / "nile_config" / "nile").mkdir(parents=True)
+        (heroic_cfg / "nile_config" / "nile" / "library.json").write_text(json.dumps([
+            {"id": "nile123", "product": {"title": "Nile Game"}}]))
+        (heroic_cfg / "nile_config" / "nile" / "installed.json").write_text(json.dumps([
+            {"id": "nile123", "path": str(nile_game)}]))
+        sideload_game = heroic_home / "Games" / "Sideload Game"
+        sideload_game.mkdir(parents=True)
+        (sideload_game / "Sideload.exe").write_bytes(b"MZ")
+        (heroic_cfg / "sideload_apps").mkdir(parents=True)
+        (heroic_cfg / "sideload_apps" / "library.json").write_text(json.dumps({
+            "games": [{"app_name": "side123", "title": "Sideload Game",
+                       "is_installed": True,
+                       "install": {"install_path": str(sideload_game)}}]}))
+        real_xdg = os.environ.get("XDG_CONFIG_HOME")
+        os.environ["XDG_CONFIG_HOME"] = str(heroic_home / ".config")
+        try:
+            for label, app_id, wanted in (
+                    ("legendary installed.json", "legend123", legendary_game),
+                    ("gog_store installed.json", "1207658924", gog_game),
+                    ("nile installed.json", "nile123", nile_game),
+                    ("sideload library.json", "side123", sideload_game)):
+                game = launchers.resolve_shortcut(
+                    "/usr/bin/heroic", "/usr/bin",
+                    'LD_PRELOAD= %command% --no-gui --no-sandbox '
+                    f'"heroic://launch?appName={app_id}&runner=test"',
+                    name="Heroic title", home=heroic_home)
+                check(f"a Heroic game known only from its {label} resolves",
+                      game and game["path"] == str(wanted), game)
+        finally:
+            if real_xdg is None:
+                os.environ.pop("XDG_CONFIG_HOME", None)
+            else:
+                os.environ["XDG_CONFIG_HOME"] = real_xdg
+
+        # A shortcut that calls the Nexus AppImage with --launch-game and names
+        # a custom profile: the state file is in that profile, not the default.
+        custom_profile = root / "nexus-custom-profile"
+        (custom_profile / "shortcuts").mkdir(parents=True)
+        custom_game = nexus_root / "Custom Game"
+        custom_exe = custom_game / "Bin" / "x64"
+        custom_exe.mkdir(parents=True)
+        (custom_exe / "Custom.exe").write_bytes(b"MZ")
+        (custom_profile / "launcher-state.json").write_text(json.dumps({
+            "games": [{"id": "80454a304a71cb99", "title": "Custom Game",
+                       "path": str(custom_game), "executable": "Bin\\x64\\Custom.exe"}],
+            "settings": {"installRoot": str(nexus_root)},
+        }))
+        game = launchers.resolve_shortcut(
+            "/home/deck/Nexus-Launcher.AppImage", str(custom_profile / "shortcuts"),
+            f'--launch-game "80454a304a71cb99" --nexus-profile "{custom_profile}"',
+            name="Custom Game", home=home)
+        check("a direct --launch-game shortcut honours --nexus-profile",
+              game and game["source"] == "xodus"
+              and game["path"] == str(custom_exe), game)
 
         bare = compat / "EmptyPrefix" / "pfx"
         bare.mkdir(parents=True)
@@ -2138,6 +2394,172 @@ def check_optipatcher():
         check("logging is switched on with it, so loading can be traced",
               requirements.get(("Log", "LogToFile")) == "true"
               and requirements.get(("Log", "LogLevel")) == "0", requirements)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def check_compat_profiles():
+    """A game that crashes on OptiScaler's hooks gets its stable profile.
+
+    The Outlaws diagnosis showed two independent crash paths: the Vulkan
+    overlay's swapchain and the live ASI. FSR 4.1.2 itself ran with both off,
+    so the profile keeps FSR 4 Lite as the default while turning the overlay
+    and ASI off; FSR 3.1 remains a manual fallback. The profile has to survive
+    the FSR 4 preset and skip installing the ASI altogether.
+    """
+    import tempfile
+    from optiscaler import live
+
+    print("\nCompatibility profiles")
+    root = Path(tempfile.mkdtemp(prefix="optiscaler-compat-"))
+    try:
+        payload = root / "payload"
+        payload.mkdir()
+        (payload / "OptiScaler.dll").write_bytes(b"OptiScaler" + b"\0" * (5 << 20))
+        (payload / INI_NAME).write_text(
+            "[Upscalers]\nDx12Upscaler=auto\n"
+            "[FSR]\nFsr4GpuSupport=auto\nFsr4Model=auto\nUpscalerIndex=auto\n"
+            "Fsr4EnableWatermark=auto\nFsrAgilitySDKUpgrade=auto\n"
+            "[Menu]\nOverlayMenu=auto\n"
+            "[Plugins]\nLoadAsiPlugins=auto\n"
+            "[Inputs]\nEnableFfxInputs=auto\nUseFfxInputs=auto\n"
+            "EnableFsr3Inputs=auto\nUseFsr3Inputs=auto\nEnableXeSSInputs=auto\n"
+            "[Spoofing]\nStreamlineSpoofing=auto\nDxgi=auto\n"
+            "[fakenvapi]\nUseFakenvapi=auto\n",
+            encoding="utf-8",
+        )
+        live_asi = root / "fake.asi"
+        live_asi.write_bytes(b"MZ fake live ASI")
+
+        game = root / "Star Wars Outlaws"
+        game.mkdir()
+        (game / "Outlaws.exe").write_bytes(b"MZ")
+        result = installer.install(str(game), str(payload), "dxgi.dll", False,
+                                   None, str(live_asi))
+        ini = IniFile(game / INI_NAME)
+
+        check("the Outlaws executable selects its profile",
+              result["compat"]["profiles"] == ["star-wars-outlaws"], result["compat"])
+        check("the Vulkan overlay is turned off",
+              ini.get("Menu", "OverlayMenu") == "false", ini.to_dict())
+        check("the live ASI is not installed",
+              not result["live"]["installed"]
+              and result["live"].get("skipped") == "disabled by compatibility profile"
+              and not (game / "OptiScaler" / "plugins" / "decky_optiscaler_live.asi").exists(),
+              result["live"])
+        check("and ASI loading stays off",
+              ini.get("Plugins", "LoadAsiPlugins") == "false", ini.to_dict())
+        check("FSR 4.1.2 INT8 Lite is selected",
+              ini.get("FSR", "UpscalerIndex") == "0"
+              and ini.get("FSR", "Fsr4GpuSupport") == "4"
+              and ini.get("FSR", "Fsr4Model") == "3"
+              and ini.get("FSR", "Fsr4EnableWatermark") == "true", ini.to_dict())
+        check("the profile records its revision",
+              compat.versions(game) == {"star-wars-outlaws": 2}, compat.versions(game))
+        check("FSR 3.1/FidelityFX input hooking is turned off",
+              ini.get("Inputs", "EnableFfxInputs") == "false"
+              and ini.get("Inputs", "UseFfxInputs") == "false"
+              and ini.get("Inputs", "EnableFsr3Inputs") == "false"
+              and ini.get("Inputs", "UseFsr3Inputs") == "false", ini.to_dict())
+        check("XeSS input is turned on to feed the upscaler instead",
+              ini.get("Inputs", "EnableXeSSInputs") == "true", ini.to_dict())
+        check("spoofing and fakenvapi are not on the crash path",
+              ini.get("Spoofing", "StreamlineSpoofing") == "false"
+              and ini.get("Spoofing", "Dxgi") == "false"
+              and ini.get("fakenvapi", "UseFakenvapi") == "false", ini.to_dict())
+        check("the new Agility SDK folder stays inactive",
+              ini.get("FSR", "FsrAgilitySDKUpgrade") == "false", ini.to_dict())
+        check("the FidelityFX backend is still selected",
+              ini.get("Upscalers", "Dx12Upscaler") == "ffx", ini.to_dict())
+
+        again = compat.apply(game)
+        check("running the profile again changes nothing",
+              again["profiles"] == ["star-wars-outlaws"] and not again["applied"],
+              again)
+
+        # The upscaler belongs to the user after install. A start-up repair may
+        # put the crash-safety keys back, but it must not undo a deliberate
+        # switch back to FSR 3.1 in the UI.
+        repaired_ini = IniFile(game / INI_NAME)
+        repaired_ini.set("Inputs", "EnableFfxInputs", "auto")
+        repaired_ini.set("FSR", "UpscalerIndex", "1")
+        repaired_ini.save()
+        repaired = compat.apply_targets([game], None)
+        repaired_ini = IniFile(game / INI_NAME)
+        check("a start-up repair puts a missing crash-safety value back",
+              any(item["key"] == "EnableFfxInputs" for item in repaired["applied"])
+              and repaired_ini.get("Inputs", "EnableFfxInputs") == "false",
+              repaired)
+        check("but it leaves the user's upscaler choice alone",
+              repaired_ini.get("FSR", "UpscalerIndex") == "1", repaired_ini.to_dict())
+        full = compat.apply(game, include_upscaler=True)
+        check("a full profile apply puts the FSR 4 default back",
+              full["applied"] and IniFile(game / INI_NAME).get("FSR", "UpscalerIndex") == "0",
+              full)
+
+        other = root / "Cyberpunk 2077"
+        other.mkdir()
+        (other / "Cyberpunk2077.exe").write_bytes(b"MZ")
+        other_result = installer.install(str(other), str(payload), "dxgi.dll", False,
+                                        None, str(live_asi))
+        other_ini = IniFile(other / INI_NAME)
+        check("another game keeps the default input hooks",
+              not other_result["compat"]["profiles"]
+              and other_ini.get("Inputs", "EnableFfxInputs") == "auto",
+              other_result["compat"])
+        check("and still gets the FSR 4 preset",
+              other_ini.get("FSR", "Fsr4GpuSupport") == "4"
+              and other_ini.get("FSR", "UpscalerIndex") == "0", other_ini.to_dict())
+        check("and keeps the live ASI",
+              other_result["live"]["installed"], other_result["live"])
+
+        missing = compat.apply_targets([root / "does-not-exist"], None)
+        check("a vanished install folder is skipped",
+              missing["targets"] == 0 and not missing["applied"], missing)
+
+        # The service applies a new profile revision once, then preserves a
+        # later manual upscaler choice. This is what updates a 0.0.32 install
+        # that was left on FSR 3.1 without requiring a reinstall.
+        service = OptiScalerService(ROOT, root / "settings", root / "runtime",
+                                    root / "home", logging.getLogger("selftest"))
+        service.settings.set("game_targets", {"game": str(game)})
+        reset = IniFile(game / INI_NAME)
+        reset.set("FSR", "UpscalerIndex", "1")
+        reset.set("FSR", "Fsr4GpuSupport", "0")
+        reset.set("FSR", "Fsr4Model", "0")
+        reset.save()
+        first = asyncio.run(service.prime_compat_profiles())
+        upgraded = IniFile(game / INI_NAME)
+        check("a new profile revision restores FSR 4 on plugin start",
+              upgraded.get("FSR", "UpscalerIndex") == "0"
+              and upgraded.get("FSR", "Fsr4GpuSupport") == "4"
+              and upgraded.get("FSR", "Fsr4Model") == "3", first)
+        reset = IniFile(game / INI_NAME)
+        reset.set("FSR", "UpscalerIndex", "1")
+        reset.save()
+        second = asyncio.run(service.prime_compat_profiles())
+        check("a later manual FSR 3.1 fallback is preserved",
+              IniFile(game / INI_NAME).get("FSR", "UpscalerIndex") == "1", second)
+
+        # 独立重装入口也必须遵守兼容配置，禁止安装时不能改动 INI 或复制 ASI。
+        before = (game / INI_NAME).read_bytes()
+        with patch.object(live, "install_asi", wraps=live.install_asi) as install_asi:
+            blocked = asyncio.run(service.install_live(str(game)))
+            check("the live-control repair refuses an incompatible game",
+                  not blocked["ok"]
+                  and blocked.get("error") == "Live control is disabled for this game to prevent crashes.",
+                  blocked)
+            check("a refused repair never installs the ASI",
+                  install_asi.call_count == 0)
+        check("a refused repair preserves the compatibility INI",
+              (game / INI_NAME).read_bytes() == before
+              and IniFile(game / INI_NAME).get("Plugins", "LoadAsiPlugins") == "false")
+        with patch.object(service, "live_asi_path", return_value=str(live_asi)):
+            allowed = asyncio.run(service.install_live(str(other)))
+        check("the live-control repair still works for another game",
+              allowed.get("ok") and allowed.get("load_enabled")
+              and (other / "OptiScaler" / "plugins" / "decky_optiscaler_live.asi").is_file(),
+              allowed)
     finally:
         shutil.rmtree(root, ignore_errors=True)
 
@@ -2548,14 +2970,13 @@ def check_asi_state_layout():
     check("lastFGFrameTime is still timed in the frame-generation hook",
           "state.lastFGFrameTime = ftDelta;" in fg_hooks
           and "_lastFGFrameTime = now;" in fg_hooks)
-    # OptiScaler's own overlay now reports the base frame rate it measures
-    # alongside the generated one, instead of deriving it from the frame-count
-    # ratio. The plugin's own live channel still reads presentFrameTime /
+    # OptiScaler's own overlay reports the frame rate it derives from the frame
+    # time. The plugin's live channel reads presentFrameTime /
     # lastFGFrameTime, which the hook writers below still provide.
     menu = (ROOT / "asi" / "optiscaler_ref" / "menu_common.cpp").read_text(encoding="utf-8")
     check("the overlay still shows one rate next to the measured base rate",
-          "1000.0 / shown.baseFrameTime" in menu
-          and "shown.frameRate" in menu)
+          "shown.frameRate" in menu
+          and "1000.0 / shown.averageFrameTime" in menu)
 
 
 def check_xodus_chain_probe():
@@ -2718,6 +3139,20 @@ def check_xodus_chain_probe():
                   any(v["name"] == "xodus-chain-Hi78"
                       and v["inside"] == str(fallback / "Binaries" / "Win64")
                       for v in fb_report["views"]), fb_report["views"])
+            # Offline mode materializes a different view, and the fallback drops
+            # the leading dot for it too. Missing that spelling left live
+            # control blind in an offline launch on an SD card.
+            offline = temp_root / "xodus-offline-Lo90"
+            offline.mkdir()
+            (offline / "data.pak").symlink_to(deep_root / "data.pak")
+            (offline / "Binaries").mkdir()
+            (offline / "Binaries" / "Win64").mkdir()
+            (offline / "Binaries" / "Win64" / "dxgi.dll").symlink_to(deep / "dxgi.dll")
+            offline_names = {view.name: str(inside)
+                             for view, inside in launchers.launch_views_around(str(deep))}
+            check("a fallback offline view is found too",
+                  offline_names.get("xodus-offline-Lo90")
+                  == str(offline / "Binaries" / "Win64"), offline_names)
         finally:
             launchers._temp_view_roots = real_roots
 
@@ -3553,6 +3988,7 @@ def main():
     check_wiki_tls()
     check_version_pin()
     check_optipatcher()
+    check_compat_profiles()
     check_payload_cache()
     check_asi_wide_formats()
     check_asi_backend_layout()

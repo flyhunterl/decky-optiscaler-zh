@@ -1,4 +1,5 @@
 import { ButtonItem, Field, PanelSection, PanelSectionRow } from "@decky/ui";
+import { toaster } from "@decky/api";
 import { useState } from "react";
 import { getLiveLog, installLive, probeChainViews } from "../api";
 import { liveFrameRates } from "../config/basic";
@@ -283,8 +284,17 @@ export function LivePanel({ targetDir, status, onChanged }: Props) {
             onClick={async () => {
               setBusy(true);
               try {
-                await installLive(targetDir);
+                const result = await installLive(targetDir);
+                if (!result.ok) {
+                  toaster.toast({
+                    title: t("Could not install live control"),
+                    body: t(result.error ?? "Could not install live control"),
+                  });
+                  return;
+                }
                 await onChanged();
+              } catch (error) {
+                toaster.toast({ title: t("Could not install live control"), body: String(error) });
               } finally {
                 setBusy(false);
               }

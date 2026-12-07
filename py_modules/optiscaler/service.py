@@ -5,7 +5,7 @@ import os
 import time
 from pathlib import Path
 
-from . import autoplan, fsr4build, installer, live, launchers, monitor, reframework, steam
+from . import autoplan, compat, fsr4build, installer, live, launchers, monitor, reframework, steam
 from .constants import (
     DEFAULT_PROXY,
     INI_NAME,
@@ -111,6 +111,67 @@ class OptiScalerService:
     def prime_wiki(self):
         """Called at plugin start, so the list is current before it is asked for."""
         self.refresh_wiki_if_stale()
+
+    async def prime_compat_profiles(self):
+        """Repair managed installs whose game needs a compatibility profile.
+
+        Profiles are written at install time. This catches installs made by an
+        older release, so updating the plugin fixes a game that is already set
+        up instead of asking the user to reinstall it. A new profile revision
+        applies the full profile once (including its upscaler default); later
+        starts only re-apply the crash-safety keys, leaving a user's explicit
+        upscaler choice alone. A game with live control attached is skipped:
+        OptiScaler has already read its INI, and writing it under a running
+        game would only be overwritten on exit.
+        """
+        targets = list((self.settings.get("game_targets") or {}).values())
+        if not targets:
+            return {"ok": True, "targets": 0, "profiles": [], "applied": [],
+                    "rejected": [], "skipped": []}
+
+        def work():
+            stored = dict(self.settings.get("compat_versions") or {})
+            summary = {"ok": True, "targets": 0, "profiles": [], "applied": [],
+                       "rejected": [], "skipped": []}
+            store_changed = False
+            for target in dict.fromkeys(str(target) for target in targets):
+                path = Path(target)
+                if not path.is_dir():
+                    continue
+                if live.status(path).get("attached"):
+                    continue
+                found = compat.versions(path)
+                if not found:
+                    continue
+                summary["targets"] += 1
+                previous = dict(stored.get(target) or {})
+                full = any(version > int(previous.get(profile_id, 0))
+                           for profile_id, version in found.items())
+                outcome = compat.apply(path, self.log, include_upscaler=full)
+                for key in ("profiles", "applied", "rejected", "skipped"):
+                    summary[key].extend(outcome[key])
+                merged = {**previous, **found}
+                if merged != previous:
+                    stored[target] = merged
+                    store_changed = True
+            if store_changed:
+                self.settings.set("compat_versions", stored)
+            return summary
+
+        return await self._run(work)
+
+    async def _remember_compat_versions(self, target_dir):
+        """Record the profile revisions now written into an install."""
+        def work():
+            found = compat.versions(target_dir)
+            if not found:
+                return
+            stored = dict(self.settings.get("compat_versions") or {})
+            key = str(target_dir)
+            stored[key] = {**dict(stored.get(key) or {}), **found}
+            self.settings.set("compat_versions", stored)
+
+        await self._run(work)
 
     # -- status ----------------------------------------------------------
     async def get_status(self):
@@ -637,6 +698,11 @@ class OptiScalerService:
 
         changes = autoplan.setting_changes(plan) + autoplan.framegen_changes(plan)
         written = await self.write_config(target_dir, changes) if changes else {"applied": []}
+        # The profile is authoritative for the keys it names. A wiki plan
+        # usually says nothing about input hooks; if a future revision does,
+        # the game's crash fix still wins.
+        await self._run(compat.apply, target_dir, self.log)
+        await self._remember_compat_versions(target_dir)
         if game_path:
             await self._run(self.settings.set_target, game_path, target_dir)
             await self.set_auto_mode(game_path, True)
@@ -663,6 +729,8 @@ class OptiScalerService:
                     **planned}
         changes = autoplan.setting_changes(plan) + autoplan.framegen_changes(plan)
         written = await self.write_config(target_dir, changes) if changes else {"ok": True}
+        await self._run(compat.apply, target_dir, self.log)
+        await self._remember_compat_versions(target_dir)
         if game_path:
             await self.set_auto_mode(game_path, True)
         return {"ok": True, "applied": written.get("applied", []),
@@ -730,6 +798,11 @@ class OptiScalerService:
                 if not written.get("ok") or not written.get("applied"):
                     result["asi_loading_error"] = written.get(
                         "error", "LoadAsiPlugins could not be written to OptiScaler.ini")
+            # The ASI requirements above switch LoadAsiPlugins on. A game with a
+            # compatibility profile that opts out of the ASI has to keep that
+            # switch off, so the profile goes on last.
+            await self._run(compat.apply, target_dir, self.log)
+            await self._remember_compat_versions(target_dir)
             return {"ok": True, **result}
         except Exception as exc:  # surfaced verbatim in the UI
             self.log.exception("install failed for %s", target_dir)
@@ -824,6 +897,9 @@ class OptiScalerService:
                 import shutil
                 destination = Path(target_dir) / INI_NAME
                 shutil.copy2(payload_root / INI_NAME, destination)
+                # Resetting to the stock ini also drops the game's crash fix;
+                # put it back so "reset settings" cannot make a game unusable.
+                compat.apply(Path(target_dir), self.log)
                 return {"ok": True, "path": str(destination)}
 
             async with self._mutation_lock:
@@ -969,6 +1045,8 @@ class OptiScalerService:
 
     async def install_live(self, target_dir):
         """Add live control to a game OptiScaler is already installed in."""
+        if not await self._run(compat.live_asi_allowed, target_dir):
+            return {"ok": False, "error": "Live control is disabled for this game to prevent crashes."}
         source = self.live_asi_path()
         if not source:
             return {"ok": False, "error": "this build ships no live-control plugin"}

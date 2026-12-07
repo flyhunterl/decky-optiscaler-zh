@@ -5,7 +5,7 @@
   "api_version": 1,
   "publish": {
     "tags": ["optiscaler", "framegen", "upscaling", "fsr", "dlss", "xess"],
-    "description": "Install, configure and monitor OptiScaler per game from the Steam Deck UI, without using the in-game overlay.",
+    "description": "Decky OptiScaler 简体中文版：按游戏安装、配置和监控 OptiScaler，支持启动器游戏发现。基于 Dragonk/decky-optiscaler，保留英文回退和波兰语兼容。",
     "image": "https://opengraph.githubassets.com/1/optiscaler/OptiScaler"
   }
 }
