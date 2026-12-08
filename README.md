@@ -3,18 +3,19 @@
 [![Build](https://github.com/flyhunterl/decky-optiscaler-zh/actions/workflows/build.yml/badge.svg)](https://github.com/flyhunterl/decky-optiscaler-zh/actions/workflows/build.yml)
 [![Latest release](https://img.shields.io/github/v/release/flyhunterl/decky-optiscaler-zh)](https://github.com/flyhunterl/decky-optiscaler-zh/releases/latest)
 
+> ⚠️ **本仓库已停止维护。** 原作者已合并简体中文分支，官方上游从 **v0.0.35** 起已内置简体中文界面。请改用[原作者仓库](https://github.com/Dragonk/decky-optiscaler)获取后续版本与更新；本仓库仅保留历史汉化版。
 
 **我的 Steam Deck 插件库：[sd.llingfei.com](https://sd.llingfei.com/)**
 
 ## 关于本汉化版
 
-本项目是 [Dragonk/decky-optiscaler](https://github.com/Dragonk/decky-optiscaler) 的**简体中文汉化版本**，原插件由 [danielcamilo1/decky-optiscaler](https://github.com/danielcamilo1/decky-optiscaler) 开发。本仓库由 [flyhunterl](https://github.com/flyhunterl) 维护中文界面，原项目与 OptiScaler 的功能及版权归各自作者所有。
+本项目曾是 [Dragonk/decky-optiscaler](https://github.com/Dragonk/decky-optiscaler) 的**简体中文汉化版本**。原作者已合并简体中文分支，中文界面现由上游项目维护；原项目与 OptiScaler 的功能及版权归各自作者所有。
 
 汉化以 UI 展示层为范围，默认显示简体中文，覆盖按钮、标题、标签页、安装清单、提示、对话框及设置说明。缺少译文时自动回退英文。OptiScaler 后端名称（XeSS、FSR、DLSS、DLSSG、XeFG、OptiFG）、INI 键值、文件名和启动命令保持原样。
 
 高级设置中由 `src/config/generatedSchema.ts` 自动生成的选项标签及说明、在线 wiki 正文和游戏日志暂保留原文。
 
-## 当前版本：0.0.34 汉化版
+## 历史版本：0.0.34 汉化版
 
 已同步上游 0.0.34，保留默认简体中文，并兼容上游英文、波兰语翻译机制。内置 OptiScaler 与实时控制模块配套回退至 2026-11-16 nightly（10.0.0-pre1，1e568bb3），以避开 12 月 4 日核心导致的游戏崩溃；内置 FidelityFX 仍提供 FSR 4.1.2。
 
@@ -30,19 +31,11 @@
 2. 在 Decky Loader 设置中开启开发者模式，使用 **Install Plugin from URL** 并填入该 ZIP 资源的下载链接；也可解压到 `~/homebrew/plugins/`，然后重启 Decky Loader。
 3. 打开插件即可使用简体中文界面。插件内部名称仍为 **Decky OptiScaler**。
 
-汉化问题请提交到 [本仓库 Issues](https://github.com/flyhunterl/decky-optiscaler-zh/issues)。原项目的使用说明、功能介绍与致谢保留在下方。
+本仓库中的安装包和说明仅供历史版本查阅。中文界面问题、功能问题及后续更新请前往[原作者仓库](https://github.com/Dragonk/decky-optiscaler)反馈。原项目的使用说明、功能介绍与致谢保留在下方。
 
-## 汉化维护与验证
+## 维护状态
 
-```sh
-pnpm install
-pnpm build
-pnpm test
-pnpm exec tsc --noEmit
-node scripts/check-i18n.mjs
-```
-
-翻译集中在 `src/i18n/zh.ts`，运行时使用上游 `src/i18n.ts`，默认简体中文；源码使用英文原文作为 key，通过 `t()` 在显示时查找译文。新增文案优先沿用上游的 `{0}`、`{1}` 占位符和数组参数；旧版命名占位符仍兼容。合并上游更新后，检查新增 UI 文案和占位符；不要翻译后端标识符或修改自动生成配置。每修改一个文件，执行构建和测试，通过后继续。
+此仓库不再接收汉化维护更新。请使用上游插件；其中已包含本仓库贡献的简体中文翻译，并会随上游版本继续更新。
 
 ## 上游项目说明（英文）
 
